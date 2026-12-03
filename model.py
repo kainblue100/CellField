@@ -114,6 +114,11 @@ class CellField(nn.Module):
         super().__init__()
         self.graph_encoder = GraphEncoder(d_in, d_hidden, n_graph_layers, dropout)
         self.flow_head = FlowHead(d_genes, d_hidden, d_flow_hidden)
+        self.regression_head = nn.Sequential(
+            nn.Linear(d_hidden, d_hidden),
+            nn.GELU(),
+            nn.Linear(d_hidden, d_genes),
+        )
         self.cell_type_head = nn.Linear(d_hidden, n_cell_types)
         self.neighborhood_head = nn.Sequential(
             nn.Linear(d_hidden, d_hidden),
@@ -132,6 +137,9 @@ class CellField(nn.Module):
 
     def predict_neighborhood(self, h: torch.Tensor) -> torch.Tensor:
         return self.neighborhood_head(h)
+
+    def predict_expression(self, h: torch.Tensor) -> torch.Tensor:
+        return self.regression_head(h)
 
     def losses(
         self,
