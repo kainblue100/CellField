@@ -42,7 +42,15 @@ We benchmark CellField against the published GHIST network on HER2ST using the W
 
 ### 2.3 Single-cell spatial transcriptomics in lung adenocarcinoma
 
-We applied CellField to a lung adenocarcinoma Xenium sample (41,207 cells, 541-gene panel) using DenseNet121 H&E features extracted from the aligned H&E at each cell centroid. CellField achieves a mean per-cell gene correlation of **0.043** with top genes enriched for lung-adenocarcinoma and epithelial markers (HOPX 0.32, NAPSA 0.30, ERBB2 0.27, NKX2-1 0.23, CDH1 0.24), indicating that histology-derived features recover biologically meaningful expression programs at single-cell resolution. We note the single-cell correlation remains below the published GHIST network, reflecting the weaker DenseNet121 (ImageNet) encoder versus GHIST's task-trained UNet; stronger pathology foundation encoders (UNI/Virchow) are expected to close this gap.
+We applied CellField to a lung adenocarcinoma Xenium sample (41,207 cells, 541-gene panel) using H&E features extracted from the aligned H&E at each cell centroid. The choice of visual encoder dominates single-cell accuracy (Table 2): swapping ImageNet DenseNet121 for the pathology foundation model UNI (ViT-L/16) raises mean per-cell gene correlation from **0.043** to **0.098** and the top-gene correlation from 0.32 to 0.65, reaching the range of the published GHIST network on its top spatially-variable genes. The top predicted genes are lung-adenocarcinoma and epithelial markers — MUC5B (0.65), SCGB1A1 (0.63), SCGB3A1 (0.53), HOPX (0.54), NAPSA (0.51), NKX2-1, ERBB2 (0.48), SOX4 (0.51) — indicating that histology-derived features recover biologically meaningful expression programs at single-cell resolution.
+
+**Table 2. Single-cell encoder ablation (lung adenocarcinoma Xenium, 541 genes).**
+
+| Encoder | pcc_mean | top-gene PCC | genes >0.1 |
+|---|---|---|---|
+| DenseNet121 (ImageNet) | 0.043 | 0.32 | 75 |
+| DINOv2 (ViT-L) | 0.050 | 0.40 | 92 |
+| **UNI (pathology ViT-L)** | **0.098** | **0.65** | **178** |
 
 ### 2.4 UMAP clustering of predicted single-cell expression
 
