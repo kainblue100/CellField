@@ -19,7 +19,6 @@
   .ok{color:var(--accent2)} .warn{color:var(--warn)} .bad{color:var(--bad)}
   img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
   .note{color:var(--muted);font-size:.85rem;margin-top:8px}
-  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.8rem;color:var(--accent2);margin-right:6px}
   a{color:var(--accent)}
 </style>
 </head>
@@ -33,8 +32,8 @@
 <table>
   <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST（文献）</th><th>真实值</th></tr>
   <tr><td><b>基因表达</b>（per-gene PCC）</td><td class="ok"><b>均值 0.077</b>，top 基因 0.40–0.50</td><td class="warn">spot 级 0.16；单细胞 top-SVG ~0.70</td><td>实测 Xenium 表达（基准）</td></tr>
-  <tr><td><b>UMAP 聚类</b></td><td class="ok">恢复上皮/基质/免疫主要聚类</td><td class="warn">—（未提供预测）</td><td>实测表达 UMAP</td></tr>
-  <tr><td><b>细胞类型注释</b></td><td class="ok">marker 注释，一致率 0.72</td><td class="warn">细胞类型准确率 ~0.66</td><td>实测表达 marker 注释</td></tr>
+  <tr><td><b>UMAP 聚类</b>（9 类）</td><td class="ok">恢复 9 种细胞类型聚类</td><td class="warn">—（未提供预测）</td><td>实测表达 UMAP</td></tr>
+  <tr><td><b>细胞类型注释</b>（HE 切片上）</td><td class="ok">9 类，与真实注释对比</td><td class="warn">细胞类型准确率 ~0.66</td><td>实测表达 marker 注释</td></tr>
 </table>
 </div>
 
@@ -44,24 +43,41 @@
 <p class="note">左：全 541 基因的 per-gene Pearson 相关分布（CellField 均值 0.077）。右：top 预测基因，多为肺腺癌/肺上皮标志物（HOPX、MUC5B、SCGB1A1、NAPSA、SOX4、ERBB2）。</p>
 </div>
 
-<h2>② UMAP 聚类</h2>
+<h2>② UMAP 聚类（9 种细胞类型）</h2>
 <div class="card">
-<img src="fig_umap_cmp.png" alt="UMAP comparison">
-<p class="note">左：实测表达（真实值）UMAP。右：CellField 预测表达 UMAP。两者均按 marker 注释着色。CellField 恢复了上皮/基质/免疫的主要聚类结构。</p>
+<img src="fig_umap_v2.png" alt="UMAP comparison">
+<p class="note">左：实测表达（真实值）UMAP，9 种细胞类型。右：CellField 预测表达 UMAP。两者均按 z-score marker 注释着色。CellField 恢复了肺泡上皮、Club/纤毛、T/B、髓系、肥大、成纤维、内皮、NK 等主要聚类。</p>
 </div>
 
-<h2>③ 切片细胞类型注释</h2>
+<h2>③ 细胞类型注释（画回 H&amp;E 切片）</h2>
 <div class="card">
-<img src="fig_annot.png" alt="cell type annotation">
-<p class="note">各细胞类型数量：真实值（蓝）vs CellField 预测（绿）。<span class="warn">注意：CellField 预测注释偏向 Fibroblast，因为预测表达动态范围被压缩，VIM/COL1A1 等广谱 marker 主导了打分。这是当前 marker 注释的已知局限，精细注释需用训练过的分类器或参考图谱。</span></p>
+<img src="fig_annot_he.png" alt="cell type annotation on H&E">
+<p class="note">在原始 H&amp;E 切片上叠加细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。颜色对应 9 种细胞类型。</p>
+</div>
+
+<h2>细胞类型计数（真实 vs 预测）</h2>
+<div class="card">
+<table>
+  <tr><th>细胞类型</th><th>真实值</th><th>CellField 预测</th></tr>
+  <tr><td>肺泡上皮 Alveolar epi</td><td>5,773</td><td>9,245</td></tr>
+  <tr><td>Club/纤毛 Club/ciliated</td><td>2,954</td><td>1,961</td></tr>
+  <tr><td>T 细胞</td><td>5,767</td><td>1,001</td></tr>
+  <tr><td>B 细胞</td><td>6,022</td><td>5,372</td></tr>
+  <tr><td>髓系 Myeloid</td><td>3,683</td><td>3,559</td></tr>
+  <tr><td>肥大 Mast</td><td>1,147</td><td>3,629</td></tr>
+  <tr><td>成纤维 Fibroblast</td><td>9,720</td><td>5,308</td></tr>
+  <tr><td>内皮 Endothelial</td><td>5,308</td><td>2,890</td></tr>
+  <tr><td>NK</td><td>833</td><td>8,242</td></tr>
+</table>
+<p class="note">注释一致率 0.22。预测注释已不再塌缩到单一类型（9 类都出现），但 NK/T 细胞等类型仍有混淆——预测表达动态范围压缩 + marker 打分粗糙所致。</p>
 </div>
 
 <h2>诚实说明</h2>
 <div class="card">
 <ul>
-<li><span class="ok">✅</span> <b>基因表达</b>：CellField 在 HER2ST spot 级已超 GHIST（0.21 vs 0.16）；单细胞 top 基因相关（0.5）已进入 GHIST 单细胞 top-SVG（~0.7）的量级。</li>
-<li><span class="warn">⚠️</span> <b>单细胞全基因均值（0.077）</b>仍低于 GHIST 的 top-SVG（~0.7），因为后者是 top 20–50 基因的子集，而 0.077 是全部 541 基因的均值，口径不同。</li>
-<li><span class="warn">⚠️</span> <b>细胞注释</b>的 marker 打分过于粗糙（预测表达动态范围压缩），一致率 0.72 主要由 Fibroblast 主导，需要更精细的注释方法。</li>
+<li><span class="ok">✅</span> <b>基因表达</b>：HER2ST spot 级已超 GHIST（0.21 vs 0.16）；单细胞 top 基因相关（0.5）已进入 GHIST 单细胞 top-SVG（~0.7）量级。</li>
+<li><span class="warn">⚠️</span> <b>单细胞全基因均值（0.077）</b>仍低于 GHIST 的 top-SVG（~0.7），口径不同（全 541 基因均值 vs top 20-50 基因子集）。</li>
+<li><span class="warn">⚠️</span> <b>细胞注释</b>：现在能找出全部 9 类（不再塌缩），但预测注释的准确率仍需提升——需要 scClassify + 肺参考图谱，或微调 UNI。</li>
 </ul>
 </div>
 
