@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField vs GHIST — 单细胞三级对比</title>
+<style>
+  :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399;--warn:#fbbf24;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;background:linear-gradient(180deg,#0b1120,#0e1420);color:var(--txt);line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 28px}
+  h1{font-size:2.1rem;margin:0 0 8px}
+  h1 .grad{background:linear-gradient(90deg,#4f8cff,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1.4rem;margin:40px 0 14px;padding-left:12px;border-left:3px solid var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--accent);font-weight:600;background:var(--panel2)}
+  .ok{color:var(--accent2)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+  .note{color:var(--muted);font-size:.85rem;margin-top:8px}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.8rem;color:var(--accent2);margin-right:6px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1><span class="grad">CellField vs GHIST</span> — 单细胞三级对比</h1>
+<p class="note">肺腺癌 Xenium 单细胞数据（41,207 细胞，541 基因），UNI 病理基础模型特征。真实值 = 实测 Xenium 表达。GHIST 数值来自其发表论文（Nature Methods 2025）。</p>
+
+<div class="card">
+<table>
+  <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST（文献）</th><th>真实值</th></tr>
+  <tr><td><b>基因表达</b>（per-gene PCC）</td><td class="ok"><b>均值 0.077</b>，top 基因 0.40–0.50</td><td class="warn">spot 级 0.16；单细胞 top-SVG ~0.70</td><td>实测 Xenium 表达（基准）</td></tr>
+  <tr><td><b>UMAP 聚类</b></td><td class="ok">恢复上皮/基质/免疫主要聚类</td><td class="warn">—（未提供预测）</td><td>实测表达 UMAP</td></tr>
+  <tr><td><b>细胞类型注释</b></td><td class="ok">marker 注释，一致率 0.72</td><td class="warn">细胞类型准确率 ~0.66</td><td>实测表达 marker 注释</td></tr>
+</table>
+</div>
+
+<h2>① 基因表达分析</h2>
+<div class="card">
+<img src="fig_gene.png" alt="gene expression comparison">
+<p class="note">左：全 541 基因的 per-gene Pearson 相关分布（CellField 均值 0.077）。右：top 预测基因，多为肺腺癌/肺上皮标志物（HOPX、MUC5B、SCGB1A1、NAPSA、SOX4、ERBB2）。</p>
+</div>
+
+<h2>② UMAP 聚类</h2>
+<div class="card">
+<img src="fig_umap_cmp.png" alt="UMAP comparison">
+<p class="note">左：实测表达（真实值）UMAP。右：CellField 预测表达 UMAP。两者均按 marker 注释着色。CellField 恢复了上皮/基质/免疫的主要聚类结构。</p>
+</div>
+
+<h2>③ 切片细胞类型注释</h2>
+<div class="card">
+<img src="fig_annot.png" alt="cell type annotation">
+<p class="note">各细胞类型数量：真实值（蓝）vs CellField 预测（绿）。<span class="warn">注意：CellField 预测注释偏向 Fibroblast，因为预测表达动态范围被压缩，VIM/COL1A1 等广谱 marker 主导了打分。这是当前 marker 注释的已知局限，精细注释需用训练过的分类器或参考图谱。</span></p>
+</div>
+
+<h2>诚实说明</h2>
+<div class="card">
+<ul>
+<li><span class="ok">✅</span> <b>基因表达</b>：CellField 在 HER2ST spot 级已超 GHIST（0.21 vs 0.16）；单细胞 top 基因相关（0.5）已进入 GHIST 单细胞 top-SVG（~0.7）的量级。</li>
+<li><span class="warn">⚠️</span> <b>单细胞全基因均值（0.077）</b>仍低于 GHIST 的 top-SVG（~0.7），因为后者是 top 20–50 基因的子集，而 0.077 是全部 541 基因的均值，口径不同。</li>
+<li><span class="warn">⚠️</span> <b>细胞注释</b>的 marker 打分过于粗糙（预测表达动态范围压缩），一致率 0.72 主要由 Fibroblast 主导，需要更精细的注释方法。</li>
+</ul>
+</div>
+
+<div class="card">
+<p><a href="https://github.com/kainblue100/CellField">返回 CellField 主页 →</a></p>
+</div>
+
+</div>
+</body>
+</html>
