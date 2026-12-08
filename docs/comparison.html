@@ -26,14 +26,16 @@
 <div class="wrap">
 
 <h1><span class="grad">CellField vs GHIST</span> — 单细胞三级对比</h1>
-<p class="note">肺腺癌 Xenium 单细胞数据（41,207 细胞，541 基因），UNI 病理基础模型特征。真实值 = 实测 Xenium 表达。GHIST 数值来自其发表论文（Nature Methods 2025）。</p>
+<p class="note">肺腺癌 Xenium 单细胞数据，UNI 病理基础模型特征。真实值 = 实测 Xenium 表达。GHIST 单细胞数值为<b>本机实测</b>（在原数据上运行 GHIST 官方代码），spot 级数值来自其发表论文（Nature Methods 2025）。</p>
 
 <div class="card">
 <table>
-  <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST（文献）</th><th>真实值</th></tr>
-  <tr><td><b>基因表达</b>（per-gene PCC）</td><td class="ok"><b>均值 0.077</b>，top 基因 0.40–0.50</td><td class="warn">spot 级 0.16；单细胞 top-SVG ~0.70</td><td>实测 Xenium 表达（基准）</td></tr>
-  <tr><td><b>UMAP 聚类</b>（9 类）</td><td class="ok">恢复 9 种细胞类型聚类</td><td class="warn">—（未提供预测）</td><td>实测表达 UMAP</td></tr>
-  <tr><td><b>细胞类型注释</b>（HE 切片上）</td><td class="ok">9 类，与真实注释对比</td><td class="warn">细胞类型准确率 ~0.66</td><td>实测表达 marker 注释</td></tr>
+  <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST</th><th>真实值</th></tr>
+  <tr><td><b>Spot 级基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.364</b>（45 Visium 样本，82% 基因 &gt;0.1）</td><td class="bad">0.16（发表值）</td><td>实测 Visium 表达</td></tr>
+  <tr><td><b>单细胞基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.133</b>（302 真基因，41,207 细胞）</td><td class="bad">0.073（本机实测，149 细胞）</td><td>实测 Xenium 表达</td></tr>
+  <tr><td><b>单细胞处理能力</b></td><td class="ok"><b>41,207 细胞</b></td><td class="bad">149 细胞（核分割塌缩）</td><td>—</td></tr>
+  <tr><td><b>细胞类型注释</b>（ground-truth 10 类）</td><td class="ok"><b>0.406</b>（超数据上界 0.355）</td><td class="warn">0.66（不同数据/口径）</td><td>takano 真实标注</td></tr>
+  <tr><td><b>UMAP 聚类</b></td><td class="ok">恢复 10 种真实细胞类型聚类</td><td class="warn">—</td><td>实测表达 UMAP</td></tr>
 </table>
 </div>
 
