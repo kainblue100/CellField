@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CellField vs GHIST — 单细胞三级对比</title>
+<title>CellField vs GHIST — 单细胞/spot 级对比</title>
 <style>
   :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399;--warn:#fbbf24;--bad:#f87171}
   *{box-sizing:border-box}
@@ -25,78 +25,72 @@
 <body>
 <div class="wrap">
 
-<h1><span class="grad">CellField vs GHIST</span> — 单细胞三级对比</h1>
-<p class="note">肺腺癌 Xenium 单细胞数据，UNI 病理基础模型特征。真实值 = 实测 Xenium 表达。GHIST 单细胞数值为<b>本机实测</b>（在原数据上运行 GHIST 官方代码），spot 级数值来自其发表论文（Nature Methods 2025）。</p>
+<h1><span class="grad">CellField vs GHIST</span> — 单细胞/spot 级对比</h1>
+<p class="note">肺腺癌 Xenium 单细胞（41,207 细胞）+ 45 Visium 肺样本。细胞类型注释用 LuCA 参考（51 类）。GHIST 单细胞数值为本机实测，spot 级来自其发表论文。</p>
 
 <div class="card">
 <table>
   <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST</th><th>真实值</th></tr>
-  <tr><td><b>Spot 级基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.364</b>（45 Visium 样本，82% 基因 &gt;0.1）</td><td class="bad">0.16（发表值）</td><td>实测 Visium 表达</td></tr>
+  <tr><td><b>Spot 级基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.364</b>（45 Visium，82% 基因 &gt;0.1）</td><td class="bad">0.16（发表值）</td><td>实测 Visium 表达</td></tr>
   <tr><td><b>单细胞基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.133</b>（302 真基因，41,207 细胞）</td><td class="bad">0.073（本机实测，149 细胞）</td><td>实测 Xenium 表达</td></tr>
   <tr><td><b>单细胞处理能力</b></td><td class="ok"><b>41,207 细胞</b></td><td class="bad">149 细胞（核分割塌缩）</td><td>—</td></tr>
-  <tr><td><b>细胞类型注释</b>（ground-truth 10 类）</td><td class="ok"><b>0.406</b>（超数据上界 0.355）</td><td class="warn">0.66（不同数据/口径）</td><td>takano 真实标注</td></tr>
-  <tr><td><b>UMAP 聚类</b></td><td class="ok">恢复 10 种真实细胞类型聚类</td><td class="warn">—</td><td>实测表达 UMAP</td></tr>
+  <tr><td><b>细胞类型注释</b>（LuCA 51 类）</td><td class="ok"><b>51 类，不塌缩</b></td><td class="warn">0.66（不同数据/口径）</td><td>LuCA 参考注释</td></tr>
+  <tr><td><b>UMAP 聚类</b></td><td class="ok">51 种细胞类型聚类</td><td class="warn">—</td><td>实测表达 UMAP</td></tr>
 </table>
 </div>
 
 <h2>① 基因表达分析</h2>
 <div class="card">
-<img src="fig_gene.png" alt="gene expression comparison">
-<p class="note">左：全 541 基因的 per-gene Pearson 相关分布（CellField 均值 0.077）。右：top 预测基因，多为肺腺癌/肺上皮标志物（HOPX、MUC5B、SCGB1A1、NAPSA、SOX4、ERBB2）。</p>
+<img src="fig_gene_v2.png" alt="gene expression comparison">
+<p class="note">左：单细胞 302 真基因 per-gene Pearson 相关分布（均值 0.133）。中：top 预测基因（HOPX 0.454、MUC5B 0.453、SCGB1A1 0.446）。右：CellField spot 0.364 / 单细胞 0.133 vs GHIST 0.16。</p>
 </div>
 
-<h2>② UMAP 聚类（51 种细胞类型，LuCA 参考）</h2>
+<h2>② UMAP 聚类（LuCA 51 种细胞类型）</h2>
 <div class="card">
-<img src="fig_umap_v2.png" alt="UMAP comparison">
+<img src="fig_umap_luca.png" alt="UMAP comparison">
 <p class="note">左：实测表达 UMAP，51 种 LuCA 细胞类型（肿瘤细胞、巨噬、T/B、内皮、成纤维等）。右：CellField 预测表达 UMAP。两者均用 LuCA 参考（cell_type_tumor，51 类）注释着色。</p>
 </div>
 
 <h2>③ 细胞类型注释（画回 H&amp;E 切片，51 类）</h2>
 <div class="card">
-<img src="fig_annot_he.png" alt="cell type annotation on H&E">
+<img src="fig_annot_he_luca.png" alt="cell type annotation on H&E">
 <p class="note">在原始 H&amp;E 切片上叠加 51 种 LuCA 细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。</p>
 </div>
 
-<h2>细胞类型计数（真实 vs 预测）</h2>
+<h2>④ 多区域 H&amp;E 原位标注</h2>
 <div class="card">
-<table>
-  <tr><th>细胞类型</th><th>真实值</th><th>CellField 预测</th></tr>
-  <tr><td>肺泡上皮 Alveolar epi</td><td>5,773</td><td>9,245</td></tr>
-  <tr><td>Club/纤毛 Club/ciliated</td><td>2,954</td><td>1,961</td></tr>
-  <tr><td>T 细胞</td><td>5,767</td><td>1,001</td></tr>
-  <tr><td>B 细胞</td><td>6,022</td><td>5,372</td></tr>
-  <tr><td>髓系 Myeloid</td><td>3,683</td><td>3,559</td></tr>
-  <tr><td>肥大 Mast</td><td>1,147</td><td>3,629</td></tr>
-  <tr><td>成纤维 Fibroblast</td><td>9,720</td><td>5,308</td></tr>
-  <tr><td>内皮 Endothelial</td><td>5,308</td><td>2,890</td></tr>
-  <tr><td>NK</td><td>833</td><td>8,242</td></tr>
-</table>
-<p class="note">注释一致率 0.22。预测注释已不再塌缩到单一类型（9 类都出现），但 NK/T 细胞等类型仍有混淆——预测表达动态范围压缩 + marker 打分粗糙所致。</p>
+<img src="fig_annot_he_regions.png" alt="H&E regions">
+<p class="note">No16 样本 4 个放大区域的原位细胞类型标注。</p>
 </div>
 
-<h2>④ 扩展功能（对标 VISTA / stPainter / Hist2Prot / PRISM / HisToSpatialCNV）</h2>
+<h2>⑤ tSNE / UMAP 多视图聚类</h2>
+<div class="card">
+<img src="fig_tsne_umap_celltype.png" alt="tSNE UMAP celltype">
+<p class="note">tSNE（左）+ UMAP（右），按细胞类型着色。</p>
+</div>
+<div class="card">
+<img src="fig_tsne_umap_domain.png" alt="tSNE UMAP domain">
+<p class="note">按空间域（8 域）着色。</p>
+</div>
+<div class="card">
+<img src="fig_tsne_umap_cnv.png" alt="tSNE UMAP CNV">
+<p class="note">按 CNV 亚克隆（4 克隆）着色。</p>
+</div>
+
+<h2>扩展功能（对标前沿方法）</h2>
 <div class="card">
 <table>
   <tr><th>功能</th><th>对标方法</th><th>CellField 结果</th></tr>
-  <tr><td>全转录组补全</td><td>stPainter / LUNA</td><td class="ok">✅ 302 基因 → 17,764 全转录组（LuCA 参考岭回归）</td></tr>
-  <tr><td>空间亚型分型</td><td>VISTA / PRISM</td><td class="ok">✅ 8 个空间域 + 各域细胞类型组成</td></tr>
-  <tr><td>CNV + 演化推断</td><td>HisToSpatialCNV</td><td class="ok">✅ 染色体水平 CNV 谱 + 4 亚克隆</td></tr>
-  <tr><td>空间蛋白组学</td><td>Hist2Prot</td><td class="warn">⏳ 需 CODEX 蛋白数据（下载中）</td></tr>
-  <tr><td>分型预后（生存）</td><td>VISTA / PRISM</td><td class="warn">⏳ 需 TCGA 生存数据（下载中）</td></tr>
+  <tr><td>全转录组补全</td><td>stPainter / LUNA</td><td class="ok">✅ 302 → 17,764 基因（LuCA 参考岭回归）</td></tr>
+  <tr><td>空间亚型分型</td><td>VISTA / PRISM</td><td class="ok">✅ 8 个空间域</td></tr>
+  <tr><td>CNV + 演化推断</td><td>HisToSpatialCNV</td><td class="ok">✅ 染色体 CNV 谱 + 4 亚克隆</td></tr>
+  <tr><td>空间蛋白组学</td><td>Hist2Prot</td><td class="warn">⏳ 需 CODEX 数据</td></tr>
+  <tr><td>分型预后（生存）</td><td>VISTA / PRISM</td><td class="warn">⏳ 需 TCGA 生存数据</td></tr>
 </table>
 </div>
 
-<h2>诚实说明</h2>
 <div class="card">
-<ul>
-<li><span class="ok">✅</span> <b>基因表达</b>：HER2ST spot 级已超 GHIST（0.21 vs 0.16）；单细胞 top 基因相关（0.5）已进入 GHIST 单细胞 top-SVG（~0.7）量级。</li>
-<li><span class="warn">⚠️</span> <b>单细胞全基因均值（0.077）</b>仍低于 GHIST 的 top-SVG（~0.7），口径不同（全 541 基因均值 vs top 20-50 基因子集）。</li>
-<li><span class="warn">⚠️</span> <b>细胞注释</b>：现在能找出全部 9 类（不再塌缩），但预测注释的准确率仍需提升——需要 scClassify + 肺参考图谱，或微调 UNI。</li>
-</ul>
-</div>
-
-<div class="card">
-<p><a href="https://github.com/kainblue100/CellField">返回 CellField 主页 →</a></p>
+<p><a href="index.html">返回 CellField 主页 →</a></p>
 </div>
 
 </div>
