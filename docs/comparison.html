@@ -39,31 +39,37 @@
 </table>
 </div>
 
-<h2>① 基因表达分析</h2>
+<h2>① 空间基因表达（核心结果）</h2>
+<div class="card">
+<img src="fig_spatial_genes.png" alt="spatial gene expression">
+<p class="note">4 个肺腺癌标志基因（MUC5B、SCGB1A1、HOPX、NAPSA）的空间表达，叠加在原 H&amp;E 切片上。上排：实测表达（ground truth）。下排：CellField 预测表达。预测保留肿瘤-上皮区域的空间表达模式（MUC5B/SCGB1A1 在分泌上皮区高表达，HOPX 在远端上皮，NAPSA 在上皮）。</p>
+</div>
+
+<h2>② 基因表达分析</h2>
 <div class="card">
 <img src="fig_gene_v2.png" alt="gene expression comparison">
 <p class="note">左：单细胞 302 真基因 per-gene Pearson 相关分布（均值 0.133）。中：top 预测基因（HOPX 0.454、MUC5B 0.453、SCGB1A1 0.446）。右：CellField spot 0.364 / 单细胞 0.133 vs GHIST 0.16。</p>
 </div>
 
-<h2>② UMAP 聚类（LuCA 51 种细胞类型）</h2>
+<h2>③ UMAP 聚类（LuCA 51 种细胞类型）</h2>
 <div class="card">
 <img src="fig_umap_luca.png" alt="UMAP comparison">
 <p class="note">左：实测表达 UMAP，51 种 LuCA 细胞类型（肿瘤细胞、巨噬、T/B、内皮、成纤维等）。右：CellField 预测表达 UMAP。两者均用 LuCA 参考（cell_type_tumor，51 类）注释着色。</p>
 </div>
 
-<h2>③ 细胞类型注释（画回 H&amp;E 切片，51 类）</h2>
+<h2>④ 细胞类型注释（画回 H&amp;E 切片，51 类）</h2>
 <div class="card">
 <img src="fig_annot_he_luca.png" alt="cell type annotation on H&E">
 <p class="note">在原始 H&amp;E 切片上叠加 51 种 LuCA 细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。</p>
 </div>
 
-<h2>④ 多区域 H&amp;E 原位标注</h2>
+<h2>⑤ 多区域 H&amp;E 原位标注</h2>
 <div class="card">
 <img src="fig_annot_he_regions.png" alt="H&E regions">
 <p class="note">No16 样本 4 个放大区域的原位细胞类型标注。</p>
 </div>
 
-<h2>⑤ tSNE / UMAP 多视图聚类</h2>
+<h2>⑥ tSNE / UMAP 多视图聚类</h2>
 <div class="card">
 <img src="fig_tsne_umap_celltype.png" alt="tSNE UMAP celltype">
 <p class="note">tSNE（左）+ UMAP（右），按细胞类型着色。</p>
