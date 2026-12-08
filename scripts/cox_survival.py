@@ -79,10 +79,10 @@ def main():
                      "p": p, "PH_stat": ph_stat, "PH_p": ph_p, "PH": ph_status})
 
     res = pd.DataFrame(rows)
-    # Bonferroni on UNROUNDED p
+    # Bonferroni on UNROUNDED p, capped at 1.0
     n_tests = len(res)
-    res["p_bonferroni"] = res["p"] * n_tests
-    res["bonferroni_sig"] = res["p_bonferroni"] < 0.05
+    res["p_bonferroni"] = np.minimum(1.0, res["p"] * n_tests)
+    res["bonferroni_sig"] = (res["p"] * n_tests) < 0.05  # judge on unrounded, uncapped
     # round for display (keep raw in CSV)
     disp = res.copy()
     for c in ["HR", "CI_low", "CI_high", "p", "p_bonferroni", "PH_stat", "PH_p"]:
