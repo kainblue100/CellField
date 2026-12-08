@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField 教程 — 复现步骤</title>
+<style>
+  :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;background:linear-gradient(180deg,#0b1120,#0e1420);color:var(--txt);line-height:1.8}
+  .wrap{max-width:900px;margin:0 auto;padding:48px 28px}
+  h1{font-size:2rem;margin:0 0 6px}
+  h2{font-size:1.35rem;margin:36px 0 12px;padding-left:12px;border-left:3px solid var(--accent)}
+  h3{font-size:1.05rem;margin:20px 0 8px;color:var(--accent2)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+  code{background:var(--panel2);padding:3px 8px;border-radius:6px;font-size:.9em;display:block;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+  .inline{display:inline;padding:2px 6px;margin:0}
+  .note{color:var(--muted);font-size:.88rem}
+  a{color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--accent);background:var(--panel2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="index.html">← 返回首页</a></p>
+<h1>CellField 教程</h1>
+<p class="note">从数据准备到扩展功能的完整复现步骤（服务器路径 /mnt/storage/bzhang/CellField/）</p>
+
+<h2>1. 环境</h2>
+<div class="card">
+<code>conda activate ghist   # Python 3.10 + torch 2.1.1 + scanpy + timm + sklearn</code>
+</div>
+
+<h2>2. 数据准备</h2>
+<div class="card">
+<h3>2.1 单细胞 Xenium（肺腺癌）</h3>
+<code>python cellfield/prepare_xenium.py   # 生成 coords.npy / expr.npy / genes.txt</code>
+<p class="note">真实细胞类型标注：<code>gt_celltype.npy</code>（来自 annotile/data/public/takano/*_annotation.csv）。</p>
+<h3>2.2 Spot 级 Visium（45 样本）</h3>
+<code>Rscript extract_visium.R 样本.rds 表达.csv 坐标.csv   # 需 SeuratObject</code>
+<code>bash batch_extract_visium.sh   # 批量提取 45 样本</code>
+</div>
+
+<h2>3. 训练</h2>
+<div class="card">
+<h3>3.1 Spot 级（从零训练 ViT-small，45 Visium）</h3>
+<code>python cellfield/train_visium_spot.py   # 产出 spot 级模型，PCC 0.364</code>
+<h3>3.2 单细胞（冻结 UNI + 真实细胞类型）</h3>
+<code>python cellfield/train_xenium_v7.py   # 产出单细胞模型，PCC 0.133</code>
+</div>
+
+<h2>4. 评估</h2>
+<div class="card">
+<code>python cellfield/evaluate.py   # 逐基因 PCC / SVG / 细胞类型准确率</code>
+<table>
+  <tr><th>指标</th><th>CellField</th><th>GHIST</th></tr>
+  <tr><td>Spot 级 per-gene PCC</td><td>0.364</td><td>0.16</td></tr>
+  <tr><td>单细胞 per-gene PCC</td><td>0.133</td><td>0.073</td></tr>
+  <tr><td>细胞类型准确率（10 类）</td><td>0.406</td><td>—</td></tr>
+</table>
+</div>
+
+<h2>5. 扩展功能</h2>
+<div class="card">
+<table>
+  <tr><th>功能</th><th>脚本</th><th>输出</th></tr>
+  <tr><td>全转录组补全</td><td><code class="inline">full_transcriptome.py</code></td><td>pred_full_transcriptome.npy（17,764 基因）</td></tr>
+  <tr><td>空间亚型分型</td><td><code class="inline">spatial_subtypes.py</code></td><td>spatial_domains.npy（8 域）</td></tr>
+  <tr><td>CNV/演化推断</td><td><code class="inline">cnv_inference.py</code></td><td>cnv_profile.npy（染色体 CNV + 亚克隆）</td></tr>
+  <tr><td>细胞类型注释</td><td><code class="inline">scclassify_luca.py</code> 等</td><td>51 类 LuCA 注释</td></tr>
+</table>
+</div>
+
+<h2>6. 结果可视化</h2>
+<div class="card">
+<code>python cellfield/make_clustering_cases.py   # tSNE + UMAP（细胞类型/空间域/CNV）</code>
+<code>python cellfield/fix_alignment.py   # H&E 坐标对齐 + 原位标注</code>
+<code>python cellfield/regen_annot_figs.py   # 多参考标注图</code>
+</div>
+
+<h2>7. 数据来源</h2>
+<div class="card">
+<table>
+  <tr><th>数据</th><th>路径</th></tr>
+  <tr><td>Xenium LUAD（17 样本）</td><td><code class="inline">data/lung_cancer_model/takano_kero/Xenium_Raw/</code></td></tr>
+  <tr><td>Visium 肺（45 样本）</td><td><code class="inline">data/lung_cancer_model/takano_kero/Visium_seurat/</code></td></tr>
+  <tr><td>LuCA 参考（892K 细胞）</td><td><code class="inline">/mnt/storage/bzhang/CELLxGENE_LuCA_core_46e0287b.h5ad</code></td></tr>
+  <tr><td>HLCA 参考（584K 细胞）</td><td><code class="inline">/mnt/storage/bzhang/CELLxGENE_HLCA_core_688185ad.h5ad</code></td></tr>
+  <tr><td>CosMx NSCLC（765K 细胞）</td><td><code class="inline">annotile/data/public/cosmx_human_nsclc_clustered.h5ad</code></td></tr>
+</table>
+</div>
+
+<p><a href="index.html">← 返回首页</a> · <a href="paper.html">论文 →</a> · <a href="comparison.html">结果对比页 →</a></p>
+</div>
+</body>
+</html>
