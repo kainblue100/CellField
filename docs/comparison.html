@@ -74,6 +74,18 @@
 <p class="note">注释一致率 0.22。预测注释已不再塌缩到单一类型（9 类都出现），但 NK/T 细胞等类型仍有混淆——预测表达动态范围压缩 + marker 打分粗糙所致。</p>
 </div>
 
+<h2>④ 扩展功能（对标 VISTA / stPainter / Hist2Prot / PRISM / HisToSpatialCNV）</h2>
+<div class="card">
+<table>
+  <tr><th>功能</th><th>对标方法</th><th>CellField 结果</th></tr>
+  <tr><td>全转录组补全</td><td>stPainter / LUNA</td><td class="ok">✅ 302 基因 → 17,764 全转录组（LuCA 参考岭回归）</td></tr>
+  <tr><td>空间亚型分型</td><td>VISTA / PRISM</td><td class="ok">✅ 8 个空间域 + 各域细胞类型组成</td></tr>
+  <tr><td>CNV + 演化推断</td><td>HisToSpatialCNV</td><td class="ok">✅ 染色体水平 CNV 谱 + 4 亚克隆</td></tr>
+  <tr><td>空间蛋白组学</td><td>Hist2Prot</td><td class="warn">⏳ 需 CODEX 蛋白数据（下载中）</td></tr>
+  <tr><td>分型预后（生存）</td><td>VISTA / PRISM</td><td class="warn">⏳ 需 TCGA 生存数据（下载中）</td></tr>
+</table>
+</div>
+
 <h2>诚实说明</h2>
 <div class="card">
 <ul>
