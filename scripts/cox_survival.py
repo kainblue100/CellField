@@ -1,10 +1,7 @@
-"""CC-02: Corrected TCGA-LUAD survival analysis.
-
-Clarifies: MUC5B etc. use TCGA BULK RNA-seq (measured TPM), NOT H&E prediction.
-Method: unique patient_id merge, continuous log1p(TPM) univariate Cox, HR/CI/PH check, Bonferroni.
-"""
+"""CC-03: Corrected Cox with proper PH diagnosis (proportional_hazard_test) + Bonferroni on unrounded p."""
 import numpy as np, pandas as pd, os
 from lifelines import CoxPHFitter
+from lifelines.statistics import proportional_hazard_test
 
 SURV = "/mnt/storage/bzhang/TCGA/clinical/TCGA-LUAD_overall_survival_cBioPortal_PanCancerAtlas.csv"
 MANIFEST = "/mnt/storage/bzhang/TCGA/rnaseq_manifest.csv"
@@ -15,41 +12,29 @@ TOP_GENES = ["MUC5B", "SCGB1A1", "HOPX", "NAPSA", "SOX4", "ERBB2"]
 
 
 def main():
-    surv = pd.read_csv(SURV)
-    # dedup + complete OS
-    surv = surv.drop_duplicates(subset="patient_id")
+    surv = pd.read_csv(SURV).drop_duplicates(subset="patient_id")
     surv = surv[surv["os_months"].notna() & surv["os_event"].notna()]
-    print("survival: complete OS, unique patients =", len(surv))
-
     man = pd.read_csv(MANIFEST).drop_duplicates(subset="case", keep="first")
-    print("rna-seq manifest: unique cases =", len(man))
     case2file = dict(zip(man["case"], man["file_name"]))
-
-    # intersect
     common = set(surv["patient_id"].astype(str)) & set(man["case"].astype(str))
     surv = surv[surv["patient_id"].astype(str).isin(common)]
-    print("intersection (survival ∩ rna-seq) =", len(surv))
+    print("intersection:", len(surv))
 
-    # build gene expression matrix (log1p TPM)
     expr_mat = {}
-    missing = set()
     for p in surv["patient_id"].astype(str):
         f = case2file.get(p)
         if not f or not os.path.exists(f"{RNASEQ}/{f}"):
-            missing.add(p); continue
+            continue
         try:
             df = pd.read_csv(f"{RNASEQ}/{f}", sep="\t", comment="#", usecols=["gene_name", "tpm_unstranded"])
         except Exception:
-            missing.add(p); continue
-        gmap = dict(zip(df["gene_name"], df["tpm_unstranded"]))
-        expr_mat[p] = gmap
-    print("patients with rna-seq data:", len(expr_mat), "missing:", len(missing))
+            continue
+        expr_mat[p] = dict(zip(df["gene_name"], df["tpm_unstranded"]))
 
-    n_events = int(surv[surv["patient_id"].astype(str).isin(expr_mat)]["os_event"].sum())
     n_total = len(expr_mat)
-    print(f"n = {n_total}, events = {n_events}, censored = {n_total - n_events}")
+    n_events = int(surv[surv["patient_id"].astype(str).isin(expr_mat)]["os_event"].sum())
+    print(f"n={n_total}, events={n_events}, censored={n_total - n_events}")
 
-    # univariate Cox per gene (continuous log1p TPM)
     rows = []
     for g in TOP_GENES:
         data = []
@@ -69,32 +54,48 @@ def main():
         cph = CoxPHFitter()
         try:
             cph.fit(d, duration_col="T", event_col="E")
-            s = cph.summary.loc["gene"]
-            hr = float(np.exp(s["coef"]))
-            ci_low = float(np.exp(s["coef lower 95%"]))
-            ci_high = float(np.exp(s["coef upper 95%"]))
-            p = float(s["p"])
-            # PH check
-            ph_p = None
-            try:
-                cph.check_assumptions(d, p_value_threshold=0.01, show_progress=False)
-                ph_p = "ok"
-            except Exception as e:
-                ph_p = "PH violation"
-            rows.append({"gene": g, "n": len(d), "events": int(d["E"].sum()),
-                         "HR": round(hr, 3), "CI_low": round(ci_low, 3), "CI_high": round(ci_high, 3),
-                         "p": round(p, 4), "PH": ph_p})
         except Exception as e:
-            rows.append({"gene": g, "n": len(d), "note": f"cox failed: {str(e)[:50]}"})
+            rows.append({"gene": g, "n": len(d), "note": f"cox error: {str(e)[:60]}"})
+            continue
+        s = cph.summary.loc["gene"]
+        hr = float(np.exp(s["coef"]))
+        ci_low = float(np.exp(s["coef lower 95%"]))
+        ci_high = float(np.exp(s["coef upper 95%"]))
+        p = float(s["p"])
+
+        # PH test: proportional_hazard_test (proper, returns p-value)
+        try:
+            ph = proportional_hazard_test(cph, d, time_transform="rank")
+            ph_stat = float(ph.test_statistic)
+            ph_p = float(ph.p_value)
+            ph_status = "violated" if ph_p < 0.05 else "ok"
+        except Exception as e:
+            ph_stat = None
+            ph_p = None
+            ph_status = f"ph_test_error: {str(e)[:40]}"
+
+        rows.append({"gene": g, "n": len(d), "events": int(d["E"].sum()),
+                     "HR": hr, "CI_low": ci_low, "CI_high": ci_high,
+                     "p": p, "PH_stat": ph_stat, "PH_p": ph_p, "PH": ph_status})
 
     res = pd.DataFrame(rows)
-    # Bonferroni (6 genes)
-    res["bonferroni_sig"] = (res["p"] < 0.05 / len(TOP_GENES)) if "p" in res else False
-    res.to_csv(f"{OUT}/cox_univariate_results.csv", index=False)
+    # Bonferroni on UNROUNDED p
+    n_tests = len(res)
+    res["p_bonferroni"] = res["p"] * n_tests
+    res["bonferroni_sig"] = res["p_bonferroni"] < 0.05
+    # round for display (keep raw in CSV)
+    disp = res.copy()
+    for c in ["HR", "CI_low", "CI_high", "p", "p_bonferroni", "PH_stat", "PH_p"]:
+        if c in disp:
+            disp[c] = disp[c].round(4)
+    disp.to_csv(f"{OUT}/cox_univariate_results_cc03.csv", index=False)
+    res.to_csv(f"{OUT}/cox_univariate_results_cc03_raw.csv", index=False)
+
     print("\n=== Univariate Cox (continuous log1p TPM, TCGA bulk RNA-seq) ===")
-    print(res.to_string(index=False))
-    print("\nBonferroni threshold (6 genes):", round(0.05/len(TOP_GENES), 4))
-    print("NOTE: these are TCGA bulk RNA-seq (measured), NOT H&E prediction. Not external validation, no clinical conclusion.")
+    print(disp.to_string(index=False))
+    print("\nBonferroni threshold:", round(0.05 / n_tests, 4), f"(n_tests={n_tests})")
+    print("PH test: proportional_hazard_test, time_transform='rank'")
+    print("Data = TCGA bulk RNA-seq (measured TPM), NOT H&E prediction. No external validation, no clinical conclusion.")
 
 
 if __name__ == "__main__":
