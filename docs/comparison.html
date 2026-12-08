@@ -45,16 +45,16 @@
 <p class="note">左：全 541 基因的 per-gene Pearson 相关分布（CellField 均值 0.077）。右：top 预测基因，多为肺腺癌/肺上皮标志物（HOPX、MUC5B、SCGB1A1、NAPSA、SOX4、ERBB2）。</p>
 </div>
 
-<h2>② UMAP 聚类（9 种细胞类型）</h2>
+<h2>② UMAP 聚类（51 种细胞类型，LuCA 参考）</h2>
 <div class="card">
 <img src="fig_umap_v2.png" alt="UMAP comparison">
-<p class="note">左：实测表达（真实值）UMAP，9 种细胞类型。右：CellField 预测表达 UMAP。两者均按 z-score marker 注释着色。CellField 恢复了肺泡上皮、Club/纤毛、T/B、髓系、肥大、成纤维、内皮、NK 等主要聚类。</p>
+<p class="note">左：实测表达 UMAP，51 种 LuCA 细胞类型（肿瘤细胞、巨噬、T/B、内皮、成纤维等）。右：CellField 预测表达 UMAP。两者均用 LuCA 参考（cell_type_tumor，51 类）注释着色。</p>
 </div>
 
-<h2>③ 细胞类型注释（画回 H&amp;E 切片）</h2>
+<h2>③ 细胞类型注释（画回 H&amp;E 切片，51 类）</h2>
 <div class="card">
 <img src="fig_annot_he.png" alt="cell type annotation on H&E">
-<p class="note">在原始 H&amp;E 切片上叠加细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。颜色对应 9 种细胞类型。</p>
+<p class="note">在原始 H&amp;E 切片上叠加 51 种 LuCA 细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。</p>
 </div>
 
 <h2>细胞类型计数（真实 vs 预测）</h2>
