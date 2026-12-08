@@ -39,10 +39,10 @@
 </table>
 </div>
 
-<h2>① 空间基因表达（核心结果）</h2>
+<h2>① 空间基因表达（含误差图）</h2>
 <div class="card">
 <img src="fig_spatial_genes.png" alt="spatial gene expression">
-<p class="note">4 个肺腺癌标志基因（MUC5B、SCGB1A1、HOPX、NAPSA）的空间表达，叠加在原 H&amp;E 切片上。上排：实测表达（ground truth）。下排：CellField 预测表达。预测保留肿瘤-上皮区域的空间表达模式（MUC5B/SCGB1A1 在分泌上皮区高表达，HOPX 在远端上皮，NAPSA 在上皮）。</p>
+<p class="note">4 个肺腺癌标志基因（MUC5B、SCGB1A1、HOPX、NAPSA）的空间表达。三行：<b>实测</b>（viridis）、<b>预测</b>（viridis，共享色阶 -2~2）、<b>误差</b>（RdBu_r，零中心 -3~3）。预测保留肿瘤-上皮区域的空间表达模式，误差主要集中在高表达边界区。</p>
 </div>
 
 <h2>② 基因表达分析</h2>
@@ -81,6 +81,20 @@
 <div class="card">
 <img src="fig_tsne_umap_cnv.png" alt="tSNE UMAP CNV">
 <p class="note">按 CNV 亚克隆（4 克隆）着色。</p>
+</div>
+
+<h2>⑦ GHIST 论文分析（细胞类型组成 / DEG / CNA）</h2>
+<div class="card">
+<img src="fig_celltype_composition.png" alt="cell type composition">
+<p class="note">细胞类型组成（堆叠柱）：ground truth vs CellField 预测，10 类真实细胞类型。</p>
+</div>
+<div class="card">
+<img src="fig_volcano.png" alt="DEG volcano">
+<p class="note">差异表达火山图（club_2_like vs epi_secretory），红/蓝标注 top 基因。</p>
+</div>
+<div class="card">
+<img src="fig_cna_heatmap.png" alt="CNA heatmap">
+<p class="note">染色体水平拷贝数变异（CNV）热图（RdBu_r 零中心），细胞经层次聚类排序，可见 4 个亚克隆。</p>
 </div>
 
 <h2>扩展功能（对标前沿方法）</h2>
