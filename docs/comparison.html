@@ -3,110 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CellField vs GHIST — 单细胞/spot 级对比</title>
+<title>CellField — 肺腺癌单细胞空间表达预测（探索性结果）</title>
 <style>
-  :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399;--warn:#fbbf24;--bad:#f87171}
+  :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399;--warn:#fbbf24}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;background:linear-gradient(180deg,#0b1120,#0e1420);color:var(--txt);line-height:1.7}
   .wrap{max-width:1080px;margin:0 auto;padding:48px 28px}
-  h1{font-size:2.1rem;margin:0 0 8px}
-  h1 .grad{background:linear-gradient(90deg,#4f8cff,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h2{font-size:1.4rem;margin:40px 0 14px;padding-left:12px;border-left:3px solid var(--accent)}
+  h1{font-size:2rem;margin:0 0 8px}
+  h2{font-size:1.35rem;margin:40px 0 14px;padding-left:12px;border-left:3px solid var(--accent)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:14px 0}
   table{width:100%;border-collapse:collapse;font-size:.92rem}
-  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
   th{color:var(--accent);font-weight:600;background:var(--panel2)}
-  .ok{color:var(--accent2)} .warn{color:var(--warn)} .bad{color:var(--bad)}
   img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
   .note{color:var(--muted);font-size:.85rem;margin-top:8px}
+  .warn{color:var(--warn);background:var(--panel2);border-left:3px solid var(--warn);padding:12px 16px;border-radius:8px;margin:14px 0}
   a{color:var(--accent)}
+  code{background:var(--panel2);padding:2px 6px;border-radius:5px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<h1><span class="grad">CellField vs GHIST</span> — 单细胞/spot 级对比</h1>
-<p class="note">肺腺癌 Xenium 单细胞（41,207 细胞）+ 45 Visium 肺样本。细胞类型注释用 LuCA 参考（51 类）。GHIST 单细胞数值为本机实测，spot 级来自其发表论文。</p>
+<h1>CellField — 肺腺癌单细胞空间表达预测</h1>
+<p class="note">探索性结果。本文档按发表图审计（A01–A06 / V01–V05）修订：所有结果标注真实口径，不写异口径胜负、不把参考分类标签当病理真值、不把参考映射维度当已验证基因。</p>
 
+<div class="warn"><b>重要声明：</b>以下结果均为<b>探索性内部评估</b>，不能据此证明 CellField 在独立肺腺癌供体的单细胞空间表达预测上超过 GHIST 或 GHIST+。缺独立供体留出、共同细胞、共同基因的评测，缺核级配准独立验证。</div>
+
+<h2>评测口径（必读）</h2>
 <div class="card">
 <table>
-  <tr><th>层级</th><th>CellField（本工作）</th><th>GHIST</th><th>真实值</th></tr>
-  <tr><td><b>Spot 级基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.364</b>（45 Visium，82% 基因 &gt;0.1）</td><td class="bad">0.16（发表值）</td><td>实测 Visium 表达</td></tr>
-  <tr><td><b>单细胞基因表达</b>（per-gene PCC）</td><td class="ok"><b>0.133</b>（302 真基因，41,207 细胞）</td><td class="bad">0.073（本机实测，149 细胞）</td><td>实测 Xenium 表达</td></tr>
-  <tr><td><b>单细胞处理能力</b></td><td class="ok"><b>41,207 细胞</b></td><td class="bad">149 细胞（核分割塌缩）</td><td>—</td></tr>
-  <tr><td><b>细胞类型注释</b>（LuCA 51 类）</td><td class="ok"><b>51 类，不塌缩</b></td><td class="warn">0.66（不同数据/口径）</td><td>LuCA 参考注释</td></tr>
-  <tr><td><b>UMAP 聚类</b></td><td class="ok">51 种细胞类型聚类</td><td class="warn">—</td><td>实测表达 UMAP</td></tr>
+  <tr><th>结果</th><th>真实口径</th></tr>
+  <tr><td><b>Spot 级 0.364</b>（肺 Visium，45 样本）</td><td>随机切 spot，<b>非按供体留出</b>；同片随机内部评估，不推断供体外泛化。</td></tr>
+  <tr><td><b>单细胞 0.133</b>（肺 Xenium，302 真基因）</td><td>同片随机切分（最后 15% 测试），<b>转导式</b>（训练期拟合全片标准化并建全片图），不读测试真值仅监督训练节点，但非独立供体。</td></tr>
+  <tr><td><b>GHIST 0.16</b>（文献）</td><td>乳腺 HER2ST spot 级，<b>不同组织、不同平台</b>，不可与肺 Xenium 直接比较。</td></tr>
+  <tr><td><b>GHIST 0.073</b>（本机复现，149 细胞）</td><td>核分割匹配塌缩到 149 细胞；与 CellField 41,207 细胞的 0.133 <b>非已验证的同细胞比较</b>。</td></tr>
+  <tr><td><b>细胞类型注释（51 类）</b></td><td><b>LuCA 参考分类器对实测表达的标签</b>，不是人工病理真值；51 类不可与 GHIST 乳腺 8 类准确率 0.66 比较。</td></tr>
+  <tr><td><b>302→17,764 全转录组</b></td><td>LuCA 参考映射的输出维度，<b>不是已验证的基因数</b>。</td></tr>
+  <tr><td><b>CNV 4 组</b></td><td>层次聚类预设 4 组，<b>不是已验证的 4 个亚克隆</b>；染色体分数来自参考补全表达。</td></tr>
 </table>
 </div>
 
 <h2>① 空间基因表达（含误差图）</h2>
 <div class="card">
 <img src="fig_spatial_genes.png" alt="spatial gene expression">
-<p class="note">4 个肺腺癌标志基因（MUC5B、SCGB1A1、HOPX、NAPSA）的空间表达。三行：<b>实测</b>（viridis）、<b>预测</b>（viridis，共享色阶 -2~2）、<b>误差</b>（RdBu_r，零中心 -3~3）。预测保留肿瘤-上皮区域的空间表达模式，误差主要集中在高表达边界区。</p>
+<p class="note">4 个肺腺癌标志基因。三行：实测（viridis）、预测（viridis，共享 -2~2 色阶）、误差（RdBu_r 零中心 -3~3）。注：实测与预测各自 z-score，同色不代表同表达幅度；四基因是表现较好示例，非随机或失败例。</p>
 </div>
 
-<h2>② 基因表达分析</h2>
+<h2>② 基因表达（逐基因 PCC）</h2>
 <div class="card">
-<img src="fig_gene_v2.png" alt="gene expression comparison">
-<p class="note">左：单细胞 302 真基因 per-gene Pearson 相关分布（均值 0.133）。中：top 预测基因（HOPX 0.454、MUC5B 0.453、SCGB1A1 0.446）。右：CellField spot 0.364 / 单细胞 0.133 vs GHIST 0.16。</p>
+<img src="fig_gene_v2.png" alt="gene expression">
+<p class="note">左：单细胞 302 真基因 per-gene Pearson r 分布（均值 0.133，同片随机测试集）。中：top 预测基因。右：为历史参考——肺 Visium 0.364 / 肺 Xenium 0.133 / 乳腺 HER2ST GHIST 0.16（不同组织，不可同轴比胜负）。</p>
 </div>
 
-<h2>③ UMAP 聚类（LuCA 51 种细胞类型）</h2>
+<h2>③ UMAP（LuCA 参考注释，51 类）</h2>
 <div class="card">
-<img src="fig_umap_luca.png" alt="UMAP comparison">
-<p class="note">左：实测表达 UMAP，51 种 LuCA 细胞类型（肿瘤细胞、巨噬、T/B、内皮、成纤维等）。右：CellField 预测表达 UMAP。两者均用 LuCA 参考（cell_type_tumor，51 类）注释着色。</p>
+<img src="fig_umap_luca.png" alt="UMAP">
+<p class="note">实测与预测表达各自拟合 UMAP，并分别用 LuCA 参考分类器标签着色。标签是<b>实测表达推导的参考注释</b>，非人工真值；&gt;20 类时 tab20 会重复，仅作探索性展示。</p>
 </div>
 
-<h2>④ 细胞类型注释（画回 H&amp;E 切片，51 类）</h2>
+<h2>④ 细胞类型注释（画回 H&amp;E，参考注释）</h2>
 <div class="card">
-<img src="fig_annot_he_luca.png" alt="cell type annotation on H&E">
-<p class="note">在原始 H&amp;E 切片上叠加 51 种 LuCA 细胞类型注释。左：真实注释（实测表达）。右：CellField 预测注释。</p>
+<img src="fig_annot_he_luca.png" alt="H&E annotation">
+<p class="note">LuCA 参考注释叠加在 H&amp;E 切片上。左：实测表达推导的参考注释。右：CellField 预测表达推导的注释。配准用硬编码包围盒独立缩放 x/y，<b>未经独立地标/核边界验证</b>，不宣称核级准确。</p>
 </div>
 
-<h2>⑤ 多区域 H&amp;E 原位标注</h2>
+<h2>⑤ 多区域 H&amp;E 标注</h2>
 <div class="card">
 <img src="fig_annot_he_regions.png" alt="H&E regions">
-<p class="note">No16 样本 4 个放大区域的原位细胞类型标注。</p>
+<p class="note">4 个 ROI 的参考注释叠加。配准待核实：截图不能区分彩点是错位还是组织结构所致。</p>
 </div>
 
-<h2>⑥ tSNE / UMAP 多视图聚类</h2>
+<h2>⑥ tSNE / UMAP 多视图（探索性）</h2>
 <div class="card">
-<img src="fig_tsne_umap_celltype.png" alt="tSNE UMAP celltype">
-<p class="note">tSNE（左）+ UMAP（右），按细胞类型着色。</p>
-</div>
-<div class="card">
-<img src="fig_tsne_umap_domain.png" alt="tSNE UMAP domain">
-<p class="note">按空间域（8 域）着色。</p>
-</div>
-<div class="card">
-<img src="fig_tsne_umap_cnv.png" alt="tSNE UMAP CNV">
-<p class="note">按 CNV 亚克隆（4 克隆）着色。</p>
+<img src="fig_tsne_umap_celltype.png" alt="tSNE UMAP">
+<p class="note">三组图复用同一对嵌入（12,000 抽样实测表达拟合），仅换颜色；不推断"预测恢复嵌入"。</p>
 </div>
 
-<h2>⑦ GHIST 论文分析（细胞类型组成 / DEG / CNA）</h2>
+<h2>⑦ 探索性分析（非验证结论）</h2>
 <div class="card">
 <img src="fig_celltype_composition.png" alt="cell type composition">
-<p class="note">细胞类型组成（堆叠柱）：ground truth vs CellField 预测，10 类真实细胞类型。</p>
+<p class="note">细胞类型组成（堆叠柱）：实测表达推导 vs 预测推导的参考注释。</p>
 </div>
 <div class="card">
-<img src="fig_volcano.png" alt="DEG volcano">
-<p class="note">差异表达火山图（club_2_like vs epi_secretory），红/蓝标注 top 基因。</p>
+<img src="fig_volcano.png" alt="volcano">
+<p class="note">差异表达火山图（club_2_like vs epi_secretory），探索性。</p>
 </div>
 <div class="card">
 <img src="fig_cna_heatmap.png" alt="CNA heatmap">
-<p class="note">染色体水平拷贝数变异（CNV）热图（RdBu_r 零中心），细胞经层次聚类排序，可见 4 个亚克隆。</p>
+<p class="note">染色体水平分数热图（参考补全表达），层次聚类分组。<b>4 组不等于 4 个验证亚克隆</b>。</p>
 </div>
 
-<h2>扩展功能（对标前沿方法）</h2>
+<h2>待办（阻塞项）</h2>
 <div class="card">
-<table>
-  <tr><th>功能</th><th>对标方法</th><th>CellField 结果</th></tr>
-  <tr><td>全转录组补全</td><td>stPainter / LUNA</td><td class="ok">✅ 302 → 17,764 基因（LuCA 参考岭回归）</td></tr>
-  <tr><td>空间亚型分型</td><td>VISTA / PRISM</td><td class="ok">✅ 8 个空间域</td></tr>
-  <tr><td>CNV + 演化推断</td><td>HisToSpatialCNV</td><td class="ok">✅ 染色体 CNV 谱 + 4 亚克隆</td></tr>
-  <tr><td>空间蛋白组学</td><td>Hist2Prot</td><td class="warn">⏳ 需 CODEX 数据</td></tr>
-  <tr><td>分型预后（生存）</td><td>VISTA / PRISM</td><td class="warn">⏳ 需 TCGA 生存数据</td></tr>
-</table>
+<ul>
+<li><b>阻塞：</b>缺按供体留出的评测——当前 Visium 随机切 spot、Xenium 同片随机切分，需按供体隔离重跑。</li>
+<li><b>阻塞：</b>缺核级配准独立验证——需用 HEST/SpatialData + 独立地标 + 核边界核对，报告微米级误差中位数/P95 和匹配率。</li>
+<li><b>阻塞：</b>缺共同定位/端到端两条赛道的 GHIST/GHIST+ 独立基线（不使用其权重/预测）。</li>
+<li><b>阻塞：</b>缺生存/临床数据（预后分析需 TCGA 生存数据）。</li>
+</ul>
 </div>
 
 <div class="card">
