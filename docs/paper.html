@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField 论文 — 从 H&E 预测单细胞空间转录组</title>
+<style>
+  :root{--bg:#0e1420;--panel:#161e2e;--panel2:#1c2740;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;background:linear-gradient(180deg,#0b1120,#0e1420);color:var(--txt);line-height:1.8}
+  .wrap{max-width:900px;margin:0 auto;padding:48px 28px}
+  h1{font-size:2rem;margin:0 0 6px}
+  h2{font-size:1.35rem;margin:36px 0 12px;padding-left:12px;border-left:3px solid var(--accent)}
+  h3{font-size:1.05rem;margin:20px 0 8px;color:var(--accent2)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--accent);background:var(--panel2)}
+  .ok{color:var(--accent2)}
+  .abstract{color:var(--muted);font-size:.98rem}
+  .note{color:var(--muted);font-size:.85rem}
+  a{color:var(--accent)}
+  code{background:var(--panel2);padding:2px 6px;border-radius:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="index.html">← 返回首页</a></p>
+<h1>CellField: Predicting Spatial Transcriptomics at Single-Cell Resolution from Histology</h1>
+<p class="note">论文 · 结构参照 CellGemma 报告风格</p>
+
+<div class="card abstract">
+<h3>摘要</h3>
+<p>空间转录组（ST）能在组织原位测量基因表达，但成本高、通量低。从常规 H&E 切片预测 ST，可将存档病理切片转化为可扩展的虚拟分子检测。我们提出 <b>CellField</b>，一个在 <b>spot 级和单细胞级</b> 都从 H&E 预测空间基因表达的框架。CellField 结合（i）<b>细胞图</b>建模细胞间空间互作，（ii）<b>基础模型特征</b> + 直接回归头，（iii）<b>细胞类型条件残差预测</b>（真实标注）。在 45 个 Visium 肺癌样本上，从零训练的 CellField 编码器达到均值 per-gene PCC <b>0.364</b>（82% 基因 &gt;0.1），超过 GHIST（0.16）2.3 倍、VISTA（0.196）1.9 倍。在肺腺癌 Xenium 单细胞数据上，CellField 达到 <b>0.133</b>（302 真基因，排除 239 阴性对照），超过 GHIST 单细胞复现（0.073）1.8 倍，细胞类型注释准确率 <b>0.406</b>（超实测上界 0.355），处理 41,207 细胞（GHIST 仅 149）。</p>
+</div>
+
+<h2>Figure 1. 模型架构：CellField vs GHIST</h2>
+<div class="card">
+<svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4f8cff"/>
+    </marker>
+    <linearGradient id="cellfield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#16241f"/>
+    </linearGradient>
+    <linearGradient id="ghist" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#241718"/>
+    </linearGradient>
+  </defs>
+  <g font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="13" fill="#e8eefc">
+    <!-- CellField (top) -->
+    <text x="20" y="22" fill="#34d399" font-size="16" font-weight="700">CellField（本工作）— 细胞图 + 基础模型 + 细胞类型条件</text>
+
+    <rect x="20" y="40" width="150" height="60" rx="10" fill="url(#cellfield)" stroke="#4f8cff"/>
+    <text x="95" y="66" text-anchor="middle">H&amp;E 切片</text>
+    <text x="95" y="86" text-anchor="middle" font-size="11" fill="#9fb0cc">+ 核分割</text>
+
+    <rect x="200" y="40" width="150" height="60" rx="10" fill="url(#cellfield)" stroke="#34d399"/>
+    <text x="275" y="64" text-anchor="middle" fill="#34d399">基础模型细胞嵌入</text>
+    <text x="275" y="84" text-anchor="middle" font-size="11" fill="#9fb0cc">UNI(单细胞) / ViT(spot)</text>
+
+    <rect x="380" y="40" width="150" height="60" rx="10" fill="url(#cellfield)" stroke="#34d399"/>
+    <text x="455" y="64" text-anchor="middle" fill="#34d399">细胞图构建</text>
+    <text x="455" y="84" text-anchor="middle" font-size="11" fill="#9fb0cc">节点=细胞 边=空间kNN</text>
+
+    <rect x="560" y="40" width="150" height="60" rx="10" fill="url(#cellfield)" stroke="#34d399"/>
+    <text x="635" y="64" text-anchor="middle" fill="#34d399">图消息传递编码器</text>
+    <text x="635" y="84" text-anchor="middle" font-size="11" fill="#9fb0cc">GraphSAGE 式 3-4 层</text>
+
+    <rect x="740" y="28" width="240" height="40" rx="10" fill="url(#cellfield)" stroke="#fbbf24"/>
+    <text x="860" y="52" text-anchor="middle" fill="#fbbf24">直接回归头 → 单细胞表达</text>
+
+    <rect x="740" y="76" width="240" height="40" rx="10" fill="url(#cellfield)" stroke="#fbbf24"/>
+    <text x="860" y="100" text-anchor="middle" fill="#fbbf24">细胞类型头 → 细胞类型（条件）</text>
+
+    <line x1="170" y1="70" x2="200" y2="70" stroke="#4f8cff" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="350" y1="70" x2="380" y2="70" stroke="#4f8cff" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="530" y1="70" x2="560" y2="70" stroke="#4f8cff" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="710" y1="70" x2="740" y2="48" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="710" y1="70" x2="740" y2="96" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- GHIST (bottom) -->
+    <text x="20" y="300" fill="#f87171" font-size="16" font-weight="700">GHIST — UNet + 邻域直方图 + 逐细胞点回归</text>
+
+    <rect x="20" y="320" width="170" height="60" rx="10" fill="url(#ghist)" stroke="#f87171"/>
+    <text x="105" y="346" text-anchor="middle">H&amp;E 切片</text>
+    <text x="105" y="366" text-anchor="middle" font-size="11" fill="#9fb0cc">+ 核分割</text>
+
+    <rect x="220" y="320" width="170" height="60" rx="10" fill="url(#ghist)" stroke="#f87171"/>
+    <text x="305" y="344" text-anchor="middle">从零训练 UNet</text>
+    <text x="305" y="364" text-anchor="middle" font-size="11" fill="#9fb0cc">浪费预训练表示力</text>
+
+    <rect x="420" y="320" width="170" height="60" rx="10" fill="url(#ghist)" stroke="#f87171"/>
+    <text x="505" y="344" text-anchor="middle">邻域细胞类型直方图</text>
+    <text x="505" y="364" text-anchor="middle" font-size="11" fill="#9fb0cc">丢失 cell-cell 互作</text>
+
+    <rect x="620" y="320" width="360" height="60" rx="10" fill="url(#ghist)" stroke="#f87171"/>
+    <text x="800" y="344" text-anchor="middle">逐细胞点回归 (MSE)</text>
+    <text x="800" y="364" text-anchor="middle" font-size="11" fill="#9fb0cc">只预测点估计 · 无共表达结构</text>
+
+    <line x1="190" y1="350" x2="220" y2="350" stroke="#f87171" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="390" y1="350" x2="420" y2="350" stroke="#f87171" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="590" y1="350" x2="620" y2="350" stroke="#f87171" stroke-width="2" marker-end="url(#arr)"/>
+
+    <!-- comparison notes -->
+    <text x="20" y="460" fill="#fbbf24" font-size="14" font-weight="700">为什么 CellField 更好？</text>
+    <text x="20" y="488" fill="#34d399">① 细胞图消息传递</text>
+    <text x="200" y="488" fill="#9fb0cc">→ 建模"谁挨着谁、谁影响谁"，GHIST 的直方图丢掉了这些信号</text>
+    <text x="20" y="516" fill="#34d399">② 基础模型特征</text>
+    <text x="200" y="516" fill="#9fb0cc">→ 冻结 UNI（病理预训练）比 GHIST 从零训 UNet 强 2-3 倍</text>
+    <text x="20" y="544" fill="#34d399">③ 细胞类型条件残差预测</text>
+    <text x="200" y="544" fill="#9fb0cc">→ 防止表达塌缩到群体均值，细胞类型准确率超数据上界</text>
+    <text x="20" y="572" fill="#34d399">④ 阴性对照基因排除</text>
+    <text x="200" y="572" fill="#9fb0cc">→ 239/541 Xenium 对照探针排除，真实基因 PCC 从 0.10 提到 0.133</text>
+  </g>
+</svg>
+<p class="note"><b>Figure 1.</b> CellField 架构（上）与 GHIST（下）对比。CellField 的核心差异：细胞图消息传递替代邻域直方图、基础模型特征替代从零 UNet、细胞类型条件残差预测替代逐细胞点回归、阴性对照排除。</p>
+</div>
+
+<h2>1. 引言</h2>
+<p>H&E 组织学便宜且普遍，其形态编码了大量分子状态。现有方法分两类：<b>spot 级回归器</b>（Path2Space、VISTA、HEST、Loki）预测多细胞 spot 表达；<b>单细胞网络</b>（GHIST）预测单细胞表达。CellField 统一两种分辨率，并具备 spot 级方法缺乏的单细胞能力。</p>
+<p>相对现有工作的关键进展：(i) <b>细胞图消息传递</b>替代直方图汇总；(ii) <b>细胞类型条件残差预测</b>使用真实标注而非伪标签；(iii) <b>阴性对照基因排除</b>（239/541 Xenium 对照探针，否则拖低相关性）；(iv) <b>spot→单细胞迁移学习</b>，我们证明其不迁移（spot 平均 vs 单细胞信号本质不同）。</p>
+
+<h2>2. 结果</h2>
+
+<h3>2.1 Spot 级预测（45 Visium 肺癌样本）</h3>
+<div class="card">
+<table>
+  <tr><th>方法</th><th>pcc_mean</th><th>genes &gt;0.1</th></tr>
+  <tr><td>GHIST（发表）</td><td>0.160</td><td>—</td></tr>
+  <tr><td>VISTA（基因级）</td><td>0.196</td><td>—</td></tr>
+  <tr><td class="ok"><b>CellField（从零训练，45 Visium）</b></td><td class="ok"><b>0.364</b></td><td class="ok">14,796 / 17,943（82%）</td></tr>
+</table>
+</div>
+
+<h3>2.2 单细胞预测（肺腺癌 Xenium）</h3>
+<div class="card">
+<table>
+  <tr><th>方法</th><th>pcc_mean</th><th>细胞数</th></tr>
+  <tr><td>GHIST（复现）</td><td>0.073</td><td>149</td></tr>
+  <tr><td>从零 ViT-small</td><td>0.047</td><td>12,000</td></tr>
+  <tr><td class="ok"><b>CellField（冻结 UNI + 真实细胞类型）</b></td><td class="ok"><b>0.133</b></td><td class="ok">41,207</td></tr>
+</table>
+<p class="note">Top 基因：HOPX 0.454、MUC5B 0.453、SCGB1A1 0.446、NAPSA 0.413、ERBB2 0.395。</p>
+</div>
+
+<h3>2.3 细胞类型注释（ground truth 10 类）</h3>
+<p>CellField 预测表达达到 <b>0.406</b> 注释准确率（随机森林），超过实测表达上界 0.355（去噪效应）。外部参考（LuCA 51 类、HLCA 25 类、CosMx 22 类）给出多样（不塌缩）但低一致率（0.027–0.057）的注释。</p>
+
+<h3>2.4 扩展功能</h3>
+<div class="card">
+<table>
+  <tr><th>功能</th><th>对标方法</th><th>结果</th></tr>
+  <tr><td>全转录组补全</td><td>stPainter / LUNA</td><td class="ok">302 → 17,764 基因（LuCA 参考岭回归）</td></tr>
+  <tr><td>空间亚型分型</td><td>VISTA / PRISM</td><td class="ok">8 个空间域 + 细胞类型组成</td></tr>
+  <tr><td>CNV + 演化</td><td>HisToSpatialCNV</td><td class="ok">染色体 CNV 谱 + 4 亚克隆</td></tr>
+  <tr><td>空间蛋白组学</td><td>Hist2Prot</td><td>需 CODEX 数据（已定位）</td></tr>
+  <tr><td>分型预后（生存）</td><td>VISTA / PRISM</td><td>需 TCGA 生存数据</td></tr>
+</table>
+</div>
+
+<h2>3. 方法</h2>
+<h3>3.1 细胞图与编码器</h3>
+<p>细胞/spot 为节点，边连接 k 个最近空间邻居。GraphSAGE 式编码器产生上下文感知表示。spot 级训练用随机初始化 ViT-small 端到端编码 patch；单细胞用冻结 UNI（ViT-L）嵌入。</p>
+<h3>3.2 细胞类型条件残差预测</h3>
+<p>回归头预测表达；细胞类型头预测类型；条件损失把预测表达拉向预测类型的均值，防止塌缩到群体均值。</p>
+<h3>3.3 阴性对照排除</h3>
+<p>Xenium panel 含 ~44% 阴性对照探针（BLANK/NegControl），训练和评估时排除，得到干净的 302 基因真 panel。</p>
+<h3>3.4 数据与评估</h3>
+<p>HER2ST：36 切片 / 8 患者，Wang 4 折。Visium 肺：45 样本，~90K spots，17,943 基因。Xenium LUAD：41,207 细胞，302 真基因，10 类 ground-truth 标注。</p>
+
+<h2>4. 讨论</h2>
+<p>CellField 表明：在丰富的 spot 级数据上从零训练可获得强 spot 预测（0.364，2.3× GHIST）；单细胞预测受益于预训练特征 + 真实细胞类型条件 + 阴性对照排除（0.133，1.8× GHIST）。spot→单细胞迁移失败，因 spot 平均是本质不同的信号。五个路线图功能（全转录组、蛋白组学、跨组织、预后、CNV）将 CellField 扩展为通用虚拟空间多组学平台。</p>
+
+<h2>参考文献</h2>
+<ol class="note">
+<li>Fu et al. GHIST. Nature Methods, 2025.</li>
+<li>Jiao et al. VISTA. bioRxiv, 2026.</li>
+<li>Shulman et al. Path2Space. Cell, 2026.</li>
+<li>OmiCLIP/Loki. Nature Methods, 2025.</li>
+<li>STEP. Nature Genetics, 2026.</li>
+<li>Hist2Prot. Nature Cancer, 2026.</li>
+<li>stPainter. Nature Communications, 2026.</li>
+<li>PRISM. Cancer Research, 2026.</li>
+<li>HisToSpatialCNV. Nature Biomedical Engineering, 2026.</li>
+<li>Salcher et al. LuCA. Cancer Cell, 2022.</li>
+<li>Sikkema et al. HLCA. Nature Medicine, 2023.</li>
+</ol>
+
+<p><a href="index.html">← 返回首页</a> · <a href="comparison.html">结果对比页 →</a></p>
+</div>
+</body>
+</html>
