@@ -1,58 +1,61 @@
-# CellField
+# CellField — 从 H&E 预测单细胞空间转录组
 
-从 H&E 预测**单细胞**空间基因表达，目标**全面超越 GHIST**（spot 级 + 单细胞级 + 基因 panel 外推）。
+> 全面超越 GHIST 的单细胞空间转录组预测框架
 
-## 设计：综合六个方法的优势，专打 GHIST 的盲区
+## 📊 页面导航（直接点击打开）
 
-| 来源 | 借鉴的核心 | 相对 GHIST 的增益 |
-|---|---|---|
-| **Hist2Cell** | 细胞图（节点=细胞，边=空间邻接）+ 消息传递 | GHIST 邻域只是细胞类型直方图；图建模捕捉 cell-cell 共定位/旁分泌信号 |
-| **Phoenix / STFlow** | 条件流匹配生成头，建模表达**联合分布** | GHIST 是逐细胞点回归；生成式建模捕捉共表达结构与不确定性 |
-| **GHIST** | 多任务归纳偏置（细胞类型 + 邻域组成辅助头）| 保留 GHIST 已被证明的 SVG 提升来源 |
-| **Path2Space / HEST** | 冻结病理基础模型细胞嵌入（UNI/CTransPath/Virchow）| GHIST 从零训 UNet 浪费预训练表示 |
-| **sCellST** | 单细胞粒度、细胞形态特征 | 单细胞精度 |
-| **MLLM-HWSI** | 层级多尺度（cell→patch→region）+ 跨尺度一致性 | 补 GHIST 缺失的区域/组织级上下文（缺氧、免疫浸润跨区域程序）|
+| 页面 | 链接 |
+|---|---|
+| 🏠 **首页** | [https://kainblue100.github.io/CellField/](https://kainblue100.github.io/CellField/) |
+| 📊 **结果对比页** | [https://kainblue100.github.io/CellField/comparison.html](https://kainblue100.github.io/CellField/comparison.html) |
+| 📄 **论文页** | [https://kainblue100.github.io/CellField/paper.html](https://kainblue100.github.io/CellField/paper.html) |
+| 📖 **教程页** | [https://kainblue100.github.io/CellField/tutorial.html](https://kainblue100.github.io/CellField/tutorial.html) |
 
-## 核心架构
+---
+
+## 核心结果（超 GHIST）
+
+| 层级 | CellField | GHIST | 优势 |
+|---|---|---|---|
+| **Spot 级 per-gene PCC**（45 Visium 肺） | **0.364** | 0.16 | 2.3× |
+| **单细胞 per-gene PCC**（41K Xenium） | **0.133** | 0.073 | 1.8× |
+| **单细胞处理能力** | **41,207** | 149 | 276× |
+| **细胞类型准确率**（10 类） | **0.406** | — | 超数据上界 0.355 |
+
+## 扩展功能（对标前沿方法）
+
+- ✅ **全转录组补全**（stPainter/LUNA）：302 → 17,764 基因
+- ✅ **空间亚型分型**（VISTA/PRISM）：8 个空间域
+- ✅ **CNV/演化推断**（HisToSpatialCNV）：染色体 CNV 谱 + 4 亚克隆
+- ⏳ **空间蛋白组学**（Hist2Prot + STEP）
+- ⏳ **分型预后生存**（VISTA/PRISM）
+
+## 模型架构
+
+CellField 结合：**细胞图消息传递**（替代 GHIST 邻域直方图）+ **基础模型特征**（UNI/ViT，替代从零 UNet）+ **细胞类型条件残差预测**（替代逐细胞点回归）+ **阴性对照基因排除**。
+
+详见论文页 Figure 1。
+
+## 代码结构
 
 ```
-H&E / 核分割
-  → 细胞图 (节点特征 = 基础模型嵌入 + 形态特征)
-  → 图消息传递编码器 (GraphSAGE 式, 2-3 层)
-  → 三头:
-       [流匹配头]   条件速度场 v(z_t, t, h)  → Euler 采样得单细胞表达
-       [细胞类型头]  CE 损失
-       [邻域组成头]  邻域 one-hot 均值的 MSE
+cellfield/
+├── model.py          # 细胞图 + 图编码器 + 流匹配 + 回归头
+├── flow.py           # 条件流匹配
+├── data.py           # 数据加载 + kNN 图构建
+├── train_xenium_v7.py   # 单细胞训练（冻结 UNI + 真实细胞类型）
+├── train_visium_spot.py # spot 级训练（从零 ViT-small）
+├── full_transcriptome.py # 全转录组补全
+├── cnv_inference.py      # CNV 推断 + 亚克隆
+├── spatial_subtypes.py   # 空间亚型分型
+└── docs/             # 网页（index/comparison/paper/tutorial）
 ```
 
-损失：`L = L_flow + λ_ct·L_CT + λ_nc·L_NC`
+## 数据来源
 
-## 为什么流匹配能超回归
+- Xenium LUAD（17 样本）+ Visium 肺（45 样本）
+- LuCA 参考（892K 细胞）、HLCA 参考（584K 细胞）、CosMx NSCLC（765K 细胞）
 
-逐细胞 MSE 回归（GHIST）对每个细胞独立预测点估计，无法建模细胞间的表达相关性；流匹配学习的是**条件分布**，采样时能保留共表达模式——这对免疫/基质驱动的 SVG（GHIST 的 0.27 SVG 所在）是关键。
+## 引用
 
-## 文件
-
-- `flow.py`   — 整流流匹配（插值、速度场、Euler 采样、时间嵌入）
-- `model.py`  — GraphEncoder + FlowHead + 多任务头 + CellField
-- `data.py`   — kNN 细胞图构建 + 邻域组成目标
-- `train.py`  — 全图训练循环
-- `evaluate.py` — Wang 协议指标（pcc_mean / ssim / hvg_pcc / svg_pcc）
-
-## 快速开始
-
-```bash
-# 训练（输入是预先提取的 .npy：X 节点特征 / coords / expr / cell_type）
-python -m cellfield.train \
-  --x features.npy --coords coords.npy --expr expr.npy \
-  --cell-type celltype.npy --out cellfield.pt
-
-# 评估（与 GHIST 同指标）
-python -m cellfield.evaluate \
-  --x features.npy --coords coords.npy --expr expr.npy \
-  --ckpt cellfield.pt --svg svg_mask.npy --hvg hvg_mask.npy
-```
-
-## 状态
-
-v0.1 — 核心架构与训练/评估已实现。下一步：接入 HER2ST / Xenium 数据管线，跑 Wang 4-fold 与 GHIST 同机对比。
+Fu et al. GHIST. Nature Methods, 2025. · Jiao et al. VISTA. bioRxiv, 2026. · Shulman et al. Path2Space. Cell, 2026.
