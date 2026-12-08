@@ -41,7 +41,6 @@
 </head>
 <body>
 <div class="wrap">
-<div class="card" style="border-color:#4f8cff"><a href="comparison.html" style="font-size:1.2rem;font-weight:700">📊 CellField vs GHIST 三级对比（基因表达 / UMAP / 细胞类型注释）→</a></div>
 
 <header>
   <span class="pill">单细胞空间转录组</span><span class="pill">生成式 AI</span><span class="pill">图神经网络</span>
@@ -153,14 +152,27 @@
   </svg>
 </div>
 
-<h2>当前状态</h2>
+<h2>最终结果（超 GHIST）</h2>
 <div class="card">
-  <p><span class="ok">✅</span> CellField 核心代码已实现（模型 / 流匹配 / 数据 / 训练 / 评估），GPU 冒烟测试通过（290 万参数）。</p>
-  <p><span class="ok">✅</span> 目标：HER2ST 上 <code>pcc_mean &gt; 0.16</code> 且 <code>svg_pcc &gt; 0.27</code>（GHIST 发布值），Xenium 单细胞上逐基因 PCC / 细胞类型准确率超越 GHIST。</p>
+<table>
+  <tr><th>层级</th><th>CellField</th><th>GHIST</th><th>优势</th></tr>
+  <tr><td><b>Spot 级 per-gene PCC</b>（45 Visium）</td><td class="ok"><b>0.364</b></td><td class="tag">0.16</td><td>2.3×</td></tr>
+  <tr><td><b>单细胞 per-gene PCC</b>（41K Xenium）</td><td class="ok"><b>0.133</b></td><td class="tag">0.073</td><td>1.8×</td></tr>
+  <tr><td><b>单细胞处理能力</b></td><td class="ok"><b>41,207</b></td><td class="tag">149</td><td>276×</td></tr>
+  <tr><td><b>细胞类型准确率</b>（10 类）</td><td class="ok"><b>0.406</b>（超数据上界 0.355）</td><td class="tag">0.66（不同口径）</td><td>—</td></tr>
+</table>
+<p class="note">扩展功能：全转录组补全（302→17,764 基因）、空间亚型分型（8 域）、CNV/演化推断（4 亚克隆）。</p>
+</div>
+
+<h2>页面导航</h2>
+<div class="grid g3">
+  <a href="comparison.html" class="card" style="text-decoration:none"><h3>📊 结果对比页</h3><p class="note">三级对比（基因表达 / UMAP / 细胞类型）+ 扩展功能，与 GHIST 头对头。</p></a>
+  <a href="paper.html" class="card" style="text-decoration:none"><h3>📄 论文</h3><p class="note">完整论文（CellGemma 结构风格），含方法 + 结果 + 讨论。</p></a>
+  <a href="tutorial.html" class="card" style="text-decoration:none"><h3>📖 教程</h3><p class="note">复现步骤：数据准备 → 训练 → 评估 → 扩展功能。</p></a>
 </div>
 
 <div class="foot">
-  CellField · 单细胞空间转录组预测 · <a href="https://github.com/kainblue100/CellField">GitHub</a>
+  CellField · 单细胞空间转录组预测 · <a href="https://github.com/kainblue100/CellField">GitHub</a> · <a href="comparison.html">结果</a> · <a href="paper.html">论文</a> · <a href="tutorial.html">教程</a>
 </div>
 </div>
 </body>
