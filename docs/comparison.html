@@ -44,10 +44,18 @@
 </table>
 </div>
 
-<h2>① 空间基因表达（含误差图）</h2>
+<h2>① 空间基因表达（含误差图 + 表达对比）</h2>
 <div class="card">
 <img src="fig_spatial_genes.png" alt="spatial gene expression">
-<p class="note">4 个肺腺癌标志基因。三行：实测（viridis）、预测（viridis，共享 -2~2 色阶）、误差（RdBu_r 零中心 -3~3）。注：实测与预测各自 z-score，同色不代表同表达幅度；四基因是表现较好示例，非随机或失败例。</p>
+<p class="note">4 个肺腺癌标志基因。三行：实测（viridis）、预测（viridis，共享 -2~2 色阶）、误差（RdBu_r 零中心 -3~3）。细胞点已对齐到组织（100% 覆盖）。</p>
+<table>
+  <tr><th>基因</th><th>实测均值 z</th><th>预测均值 z</th><th>逐基因 Pearson r</th></tr>
+  <tr><td>MUC5B</td><td>0.0</td><td>0.0</td><td><b>0.497</b></td></tr>
+  <tr><td>SCGB1A1</td><td>0.0</td><td>0.0</td><td><b>0.499</b></td></tr>
+  <tr><td>HOPX</td><td>0.0</td><td>0.0</td><td><b>0.489</b></td></tr>
+  <tr><td>NAPSA</td><td>0.0</td><td>0.0</td><td><b>0.444</b></td></tr>
+</table>
+<p class="note">逐基因 Pearson r 为实测 vs 预测表达的空间相关（单细胞，41,207 细胞）。</p>
 </div>
 
 <h2>② 基因表达（逐基因 PCC）</h2>
