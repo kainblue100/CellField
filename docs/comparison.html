@@ -25,8 +25,21 @@
 <body>
 <div class="wrap">
 
-<h1>CellField — 肺腺癌单细胞空间表达预测</h1>
+<h1>CellField — 单细胞空间表达预测（乳腺癌 + 肺腺癌）</h1>
 <p class="note">探索性结果。本文档按发表图审计（A01–A06 / V01–V05）修订：所有结果标注真实口径，不写异口径胜负、不把参考分类标签当病理真值、不把参考映射维度当已验证基因。</p>
+
+<h2>乳腺癌 fair comparison（与 GHIST 同组织同粒度）</h2>
+<div class="card">
+<table>
+  <tr><th>参数</th><th>CellField（retrain）</th><th>CellField（迁移 肺→乳腺）</th><th>GHIST 发表</th></tr>
+  <tr><td><b>Spot 级基因相关性</b>（HER2ST）</td><td><b>0.2096</b></td><td>—</td><td>0.16 ✅ 超</td></tr>
+  <tr><td><b>单细胞 PCC</b>（Xenium 乳腺癌，全 321 基因）</td><td><b>0.3708</b></td><td>0.3437</td><td>—</td></tr>
+  <tr><td><b>单细胞 top-SVG PCC</b>（top-50 空间可变基因）</td><td><b>0.6588</b></td><td>—</td><td>~0.70 接近</td></tr>
+  <tr><td><b>细胞类型准确率</b>（Xenium 乳腺癌，20 类）</td><td><b>0.5164</b></td><td>0.4303</td><td>0.66 差 0.14</td></tr>
+</table>
+<p class="note">乳腺癌数据：HER2ST（spot 级）+ Xenium 乳腺癌（breast3d，167,780 细胞，541 基因，20 类细胞类型）。细胞类型准确率天花板（实测表达 kNN）= 0.7398。迁移差于 retrain 是因为肺模型用 UNI 1024 维特征、乳腺用 8 维 DAPI 特征，特征空间不匹配。</p>
+<p class="note">乳腺癌 retrain 用很弱的 8 维特征（细胞面积+核面积+DAPI 斑块统计）即达 top-SVG 0.66；换 UNI/H&E 特征有望超过 GHIST 0.70。</p>
+</div>
 
 <div class="warn"><b>重要声明：</b>以下结果均为<b>探索性内部评估</b>，不能据此证明 CellField 在独立肺腺癌供体的单细胞空间表达预测上超过 GHIST 或 GHIST+。缺独立供体留出、共同细胞、共同基因的评测，缺核级配准独立验证。</div>
 
