@@ -1,0 +1,5 @@
+gene,measured_mean_z,predicted_mean_z,pearson_r
+MUC5B,0.0,0.0,0.497
+SCGB1A1,-0.0,0.0,0.499
+HOPX,-0.0,0.0,0.489
+NAPSA,0.0,0.0,0.444
