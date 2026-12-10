@@ -1,12 +1,31 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>CellField Serial 3D — SpatialZ</title>
-<style>body{margin:0;background:#0e1420;color:#e8eefc;font-family:Arial;text-align:center}
-img{max-width:90vw;max-height:70vh;margin:10px auto;border-radius:8px}
-.note{font-size:13px;color:#9fb0cc;padding:10px}</style></head>
-<body>
-<h2 style="padding-top:16px">Serial lung 3D — SpatialZ dense atlas</h2>
-<div class="note">528 cells · GHIST-predicted ST · z=placeholder spacing (NOT physical distance)</div>
-<img src="spatialz_hero.png" alt="SpatialZ 3D hero">
-<img src="spatialz_turntable.gif" alt="SpatialZ 3D turntable">
-<div class="note">左：静态视角 · 右：自动旋转（转盘）</div>
+<html><head><meta charset="utf-8"><title>CellField Serial 3D — SpatialZ 线</title>
+<style>body{margin:0;background:#0e1420;color:#e8eefc;font-family:Arial}
+h2{padding:10px 14px 0;border-left:3px solid #4f8cff}
+.note{color:#9fb0cc;font-size:13px;padding:4px 16px}
+.row{padding:8px 14px;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+img{max-width:94vw;border-radius:6px;border:1px solid #2a3a5c;height:auto}
+.th{height:110px!important;margin:2px}
+</style></head><body>
+<h1 style="padding:12px 14px 0">Serial 3D — SpatialZ 线（逐步）</h1>
+
+<h2>第 1 步：17 张 H&E 切片（初始数据）</h2>
+<div class="note">暗背景 + 洋红/紫染色（非标准蓝粉 H&E）</div>
+<div class="row">
+<img class="th" src="diag/slice_1.png"><img class="th" src="diag/slice_21.png"><img class="th" src="diag/slice_41.png"><img class="th" src="diag/slice_61.png"><img class="th" src="diag/slice_71.png"><img class="th" src="diag/slice_81.png"><img class="th" src="diag/slice_101.png"><img class="th" src="diag/slice_121.png"><img class="th" src="diag/slice_141.png"><img class="th" src="diag/slice_161.png"><img class="th" src="diag/slice_181.png"><img class="th" src="diag/slice_201.png"><img class="th" src="diag/slice_211.png"><img class="th" src="diag/slice_221.png"><img class="th" src="diag/slice_241.png"><img class="th" src="diag/slice_261.png"><img class="th" src="diag/slice_281.png">
+</div>
+
+<h2>第 1b 步：17 片在连续切片中的位置</h2>
+<div class="note">编号 1..281，间距不均匀（编号≠物理层距）</div>
+<img src="diag/position_diagram.png">
+
+<h2>第 2 步：GHIST + CellField 预测的空间转录组（全部 17 片，MUC5B）</h2>
+<div class="note">每行三列：H&E 原图 · GHIST 预测 MUC5B · CellField 预测 MUC5B（16/64 细胞网格）</div>
+<img src="spatialz_predictions.png">
+
+<h2>第 3 步：SpatialZ 组装 3D 效果</h2>
+<div class="note">SpatialZ 对 17 片预测 ST 插值 → 密集 3D 图谱（528 细胞）；z=占位间距</div>
+<div class="row">
+<img src="spatialz_hero.png" style="max-width:60vh"><img src="spatialz_turntable.gif" style="max-width:60vh">
+</div>
 </body></html>
