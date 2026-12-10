@@ -78,10 +78,24 @@
 <p class="note">左：单细胞 302 真基因 per-gene Pearson r 分布（均值 0.133，同片随机测试集）。中：top 预测基因。右：为历史参考——肺 Visium 0.364 / 肺 Xenium 0.133 / 乳腺 HER2ST GHIST 0.16（不同组织，不可同轴比胜负）。</p>
 </div>
 
-<h2>③ UMAP（LuCA 参考注释，51 类）</h2>
+<h2>③ UMAP（LuCA 参考注释，51 类）— 原结果保留</h2>
 <div class="card">
-<img src="fig_umap_luca.png" alt="UMAP">
-<p class="note">实测与预测使用<b>同一 UMAP 投影</b>（实测拟合），左=实测谱系、右=预测谱系，同坐标只颜色区分。标签是<b>实测表达推导的参考注释</b>，非人工真值。</p>
+<img src="fig_umap_luca.png" alt="UMAP original">
+<p class="note"><b>原图保留、未覆盖。</b>左=实测表达→LuCA 参考谱系，右=预测表达→LuCA 参考谱系。标签非人工真值。历史文案曾写“同一投影”；若观感颜色对不上，主因是粗谱系一致率仅 <b>0.118</b>（细类 0.036），不是配色映射错误。请同时看下方修正版。</p>
+</div>
+
+<h2>③b UMAP 修正版（共享投影，不覆盖原图）</h2>
+<div class="card">
+<p class="note">修正内容：① 只在实测表达上 <code>fit</code> UMAP，预测点 <code>transform</code> 进同一坐标；② 图注写明一致率；③ 增加 marker-score 与高 PCC 基因分类视图。不删难区刷分，不替换 <code>fig_umap_luca.png</code>。</p>
+<p><b>共享 UMAP + LuCA 粗谱系</b>（一致率 0.118；颜色不一致=标签不一致）</p>
+<img src="fig_umap_shared_luca_coarse.png" alt="UMAP shared LuCA coarse">
+<p class="note">左：实测→LuCA 粗谱系。右：预测表达→同一分类器粗谱系，<b>同一 UMAP</b>。组成漂移：Fibroblast 11771→630，Tumor 3028→13266，T cell 2442→12299。</p>
+<p style="margin-top:18px"><b>共享 UMAP + panel marker-score</b>（一致率 0.164）</p>
+<img src="fig_umap_shared_marker.png" alt="UMAP shared marker-score">
+<p class="note">用面板 marker 均值打谱系，仍远谈不上“颜色对齐”，但比 51 类 LuCA 略稳。</p>
+<p style="margin-top:18px"><b>共享 UMAP + 仅 PCC≥0.25 基因的谱系 SVC</b>（预测表达 vs 实测谱系一致率 0.114；可用基因 58）</p>
+<img src="fig_umap_shared_goodgenes_svc.png" alt="UMAP shared good-gene SVC">
+<p class="note">说明瓶颈主要是预测表达保真，不是“基因太多/UMAP 配色”。产物：<code>umapfix_20261210T0304Z</code> / <code>/mnt/storage/bzhang/morphgate/results/cellfield/umap_honest_fix/</code>。</p>
 </div>
 
 <h2>④ 细胞类型注释（画回 H&amp;E，参考注释）</h2>
