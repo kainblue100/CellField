@@ -39,6 +39,7 @@
 </table>
 <p class="note">乳腺癌数据：HER2ST（spot 级）+ Xenium 乳腺癌（breast3d，167,780 细胞，541 基因，20 类）。UNI+DAPI 特征 = UNI（1024 维 H&E）+ DAPI 形态（8 维），通过 homography（M⁻¹）正确配准 H&E 与细胞（167,780/167,780 全部在片内）。</p>
 <p class="note">细胞类型天花板（实测表达，逻辑回归）= 0.9105。CellField 预测表达→逻辑回归（仅标记细胞，测试集）= 0.6555，与 GHIST 发表 0.66 基本持平（scClassify 外部参考口径不同，非同一数据）。架构采用 MLLM-HWSI 启发的 4 尺度层次（cell→patch→region→WSI），较 mean 基线提升 mean PCC +0.005、top-SVG +0.005。</p>
+<p class="note">scClassify（R 1.22.0，CELLxGENE 乳腺癌图谱外部参考，BI 特征选择）细胞类型准确率 = 0.2873（8 粗类），<b>未超过自监督逻辑回归 0.6555</b>。原因：外部参考粗类与 Xenium 20 细类不匹配 + 306 基因交集太小。</p>
 </div>
 
 <div class="warn"><b>重要声明：</b>以下结果均为<b>探索性内部评估</b>，不能据此证明 CellField 在独立肺腺癌供体的单细胞空间表达预测上超过 GHIST 或 GHIST+。缺独立供体留出、共同细胞、共同基因的评测，缺核级配准独立验证。</div>
