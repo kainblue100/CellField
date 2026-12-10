@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Serial 3D Diagnosis</title>
+<style>body{margin:0;background:#0e1420;color:#e8eefc;font-family:Arial}
+h2{padding:10px 14px 0;border-left:3px solid #4f8cff}
+.note{color:#9fb0cc;font-size:13px;padding:4px 16px}
+.row{padding:8px 14px;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
+img{border-radius:6px;border:1px solid #2a3a5c}
+</style></head><body>
+<h1 style="padding:12px 14px 0">Serial 3D — 逐步诊断</h1>
+<h2>第 1 步：17 张 H&E 切片（缩略图）</h2>
+<div class="note">切片是暗背景 + 洋红/紫染色（不是标准蓝粉 H&E）</div>
+<div class="row"><img src="diag/slice_1.png" style="height:110px;margin:2px">
+<img src="diag/slice_21.png" style="height:110px;margin:2px">
+<img src="diag/slice_41.png" style="height:110px;margin:2px">
+<img src="diag/slice_61.png" style="height:110px;margin:2px">
+<img src="diag/slice_71.png" style="height:110px;margin:2px">
+<img src="diag/slice_81.png" style="height:110px;margin:2px">
+<img src="diag/slice_101.png" style="height:110px;margin:2px">
+<img src="diag/slice_121.png" style="height:110px;margin:2px">
+<img src="diag/slice_141.png" style="height:110px;margin:2px">
+<img src="diag/slice_161.png" style="height:110px;margin:2px">
+<img src="diag/slice_181.png" style="height:110px;margin:2px">
+<img src="diag/slice_201.png" style="height:110px;margin:2px">
+<img src="diag/slice_211.png" style="height:110px;margin:2px">
+<img src="diag/slice_221.png" style="height:110px;margin:2px">
+<img src="diag/slice_241.png" style="height:110px;margin:2px">
+<img src="diag/slice_261.png" style="height:110px;margin:2px">
+<img src="diag/slice_281.png" style="height:110px;margin:2px"></div>
+<h2>第 1b 步：17 片在连续切片中的位置</h2>
+<div class="note">编号 1..281，间距不均匀（编号≠物理层距）</div>
+<img src="diag/position_diagram.png" style="max-width:96vw">
+<h2>第 2 步：虚拟切片（光流插值，211→221 中间 t=0.5）</h2>
+<div class="note">左=真实 211 · 中=虚拟中间层 · 右=真实 221</div>
+<div class="row">
+<img src="diag/real_211.png" style="width:300px">
+<img src="diag/virtual_211_221.png" style="width:300px">
+<img src="diag/real_221.png" style="width:300px">
+</div>
+<h2>第 3 步：CODA 组织体积</h2>
+<img src="coda_hero.png" style="max-width:70vh"><img src="coda_turntable.gif" style="max-width:70vh">
+<div class="note">饱和度>=20 组织掩膜（92.9% 组织），光学流虚拟层堆叠</div>
+</body></html>
