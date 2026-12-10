@@ -109,3 +109,8 @@ cellfield/
 - OmiCLIP/Loki. Nat Methods, 2025. · LUNA. Nat Methods, 2026.
 - PRISM. Cancer Research, 2026. · HisToSpatialCNV. Nat Biomed Eng, 2026.
 - STEP. Nature Genetics, 2026. · Salcher et al. LuCA. Cancer Cell, 2022. · Sikkema et al. HLCA. Nat Med, 2023.
+
+
+## 连续切片 3D 模型（SpatialZ，匿名）
+
+[查看可交互 3D 模型](https://kainblue100.github.io/CellField/serial_3d_spatialz.html)
