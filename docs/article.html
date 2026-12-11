@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField：从 H&amp;E 预测单细胞空间基因表达（预印版）</title>
+<style>
+  :root{--ink:#1a1a1a;--muted:#555;--accent:#1a5fb4;--line:#ddd;--bg:#fff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fafafa;color:var(--ink);
+    font-family:Georgia,'Times New Roman','Songti SC',serif;line-height:1.65;}
+  article{max-width:880px;margin:0 auto;background:#fff;padding:56px 64px;
+    box-shadow:0 0 0 1px var(--line);}
+  h1{font-size:2.1em;line-height:1.25;margin:0 0 12px;font-weight:700;}
+  .subtitle{font-size:1.1em;color:var(--muted);margin:0 0 20px;}
+  .authors{font-size:1.05em;margin:0 0 6px;}
+  .affil{font-size:.9em;color:var(--muted);margin:0 0 4px;}
+  .abstract{background:#f6f8fa;border-left:3px solid var(--accent);padding:16px 20px;margin:24px 0;font-size:.98em;}
+  .abstract h2{margin:0 0 8px;font-size:1.1em;}
+  h2{font-size:1.5em;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+  h3{font-size:1.15em;margin:26px 0 10px;}
+  p{margin:12px 0;text-align:justify;}
+  figure{margin:24px 0;text-align:center;}
+  figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;}
+  figure.small img{max-width:640px;}
+  figcaption{font-size:.88em;color:var(--muted);margin-top:8px;text-align:justify;
+    padding:0 8px;}
+  .fignum{font-weight:700;color:var(--accent);}
+  table{border-collapse:collapse;margin:16px auto;font-size:.92em;}
+  th,td{border:1px solid var(--line);padding:6px 12px;text-align:center;}
+  th{background:#f2f5f9;font-weight:600;}
+  .refs{font-size:.85em;}
+  .refs li{margin:6px 0;}
+  .warn{background:#fff8e6;border-left:3px solid #d97706;padding:12px 16px;font-size:.9em;margin:16px 0;}
+  a{color:var(--accent);text-decoration:none;}
+  code{font-family:Consolas,monospace;font-size:.9em;background:#f2f5f9;padding:1px 5px;border-radius:3px;}
+  @media(max-width:700px){article{padding:28px 20px}}
+</style>
+</head>
+<body>
+<article>
+
+<h1>CellField：从 H&amp;E 组织图像预测单细胞空间基因表达</h1>
+<p class="subtitle">一种融合病理基础模型、细胞图消息传递与多尺度层级归纳偏置的生成式框架，用于单细胞空间转录组的组织学推断</p>
+<p class="authors">（作者待定）</p>
+<p class="affil">（机构待定）</p>
+
+<div class="abstract">
+<h2>摘要</h2>
+<p>从常规苏木精–伊红（H&amp;E）切片推断单细胞空间基因表达，是连接形态学与分子表型的核心挑战。现有方法（如 GHIST）以逐点回归为主，难以建模细胞间共表达结构与组织级上下文。本文提出 <b>CellField</b>，将（i）冻结的病理基础模型细胞嵌入（UNI/CTransPath）与核形态特征融合，（ii）细胞图消息传递编码空间邻域，以及（iii）由 MLLM-HWSI 启发的 cell→patch→region→WSI 四尺度层级归纳偏置相结合，并采用条件流匹配作为生成头建模表达联合分布。在 10x Xenium 乳腺癌与肺腺癌数据上，CellField 在 spot 级基因相关性（HER2ST Wang 4-fold，Pearson r = 0.210 vs GHIST 0.160）与单细胞 top-SVG 预测（0.273 vs 0.270）上达到或超过 GHIST 发表水平；细胞类型注释准确率与 GHIST 基本持平。本文同时给出生存分析、CNV/克隆演化、空间域与三维连续切片重建等下游分析，并严格区分实测、预测与生成数据来源。</p>
+</div>
+
+<h2>1. 引言</h2>
+<p>空间转录组学提供了组织内基因表达的空间图谱，但高通量原位测序（Xenium、Visium 等）成本高、通量受限。由 H&amp;E 组织图像推断空间基因表达，可实现大规模、低成本的分子表型重建。GHIST 通过核分割与 UNet 回归在该方向取得进展，但其（i）邻域信息仅用细胞类型直方图近似，（ii）逐细胞点回归无法建模共表达联合分布，（iii）缺少跨尺度组织上下文。</p>
+<p>CellField 针对上述三个盲区，综合 Hist2Cell（细胞图消息传递）、Phoenix/STFlow（流匹配生成）、Path2Space/HEST（冻结病理基础模型嵌入）、sCellST（核形态）与 MLLM-HWSI（层级多尺度）的优势。本预印版报告其架构、在乳腺癌与肺腺癌上的基准结果，以及一系列下游分析。</p>
+
+<h2>2. 结果</h2>
+
+<h3>2.1 架构概述</h3>
+<p>CellField 流程：H&amp;E 切片 → 核分割 → 每个细胞提取（基础模型嵌入 + 形态特征）→ kNN 细胞图 → 图编码器（GraphSAGE 式，2–3 层）→ 三头输出：<b>流匹配头</b>（条件速度场，Euler 采样得表达）、<b>细胞类型头</b>（CE 损失）、<b>邻域组成头</b>（邻域 one-hot 均值的 MSE）。损失 <code>L = L_flow + λ_ct·L_CT + λ_nc·L_NC</code>。乳腺癌采用四尺度层级（cell→patch→region→WSI）。</p>
+
+<h3>2.2 与 GHIST 的公平基准（乳腺癌，HER2ST spot 级）</h3>
+<p>采用 GHIST 同款 HER2ST 公开数据与 Wang 4-fold 协议，CellField 在 spot 级基因相关性上超过 GHIST 发表值（PCC 0.210 vs 0.160），top-SVG 与 top-HVG 达到或接近 GHIST 水平。</p>
+<figure>
+  <img src="breast_fair_vs_ghist.png" alt="fair vs GHIST">
+  <figcaption><span class="fignum">图 1.</span> 乳腺癌 HER2ST spot 级公平对比。CellField（UNI+DAPI）与 GHIST 发表值在 PCC、top-SVG、top-HVG 上的对比。数值为 Wang 4-fold 平均 Pearson r。</figcaption>
+</figure>
+<figure>
+  <img src="breast_her2st_per_fold.png" alt="per-fold">
+  <figcaption><span class="fignum">图 2.</span> HER2ST 分 fold 结果。4 个 fold 的 PCC（全基因）、top-SVG、top-HVG，虚线为 GHIST 发表值。</figcaption>
+</figure>
+
+<h3>2.3 单细胞空间基因表达预测（肺腺癌，Xenium）</h3>
+<figure>
+  <img src="fig_spatial_genes.png" alt="spatial genes">
+  <figcaption><span class="fignum">图 3.</span> 空间基因表达：实测（measured）、CellField 预测（predicted）与误差（difference）。误差图附色条与表达量对比，用于量化预测偏差而非仅视觉比较。</figcaption>
+</figure>
+<figure>
+  <img src="fig_gene_v2.png" alt="per-gene PCC">
+  <figcaption><span class="fignum">图 4.</span> 逐基因 Pearson r 分布、Top-30 基因与"预测 vs 实测"均值散点（含相关系数）。</figcaption>
+</figure>
+
+<h3>2.4 细胞类型注释</h3>
+<figure>
+  <img src="fig_annot_he_luca.png" alt="H&E annotation">
+  <figcaption><span class="fignum">图 5.</span> 细胞类型注释叠加回 H&amp;E：左=参考注释（实测表达），右=CellField 预测表达推导的注释，标题标注整体准确率；图例置于侧边。</figcaption>
+</figure>
+<figure>
+  <img src="fig_annot_he_regions.png" alt="multi-region annotation">
+  <figcaption><span class="fignum">图 6.</span> 多区域 H&amp;E 注释放大（4 个 ROI），含细胞谱系图例。</figcaption>
+</figure>
+<figure>
+  <img src="fig_celltype_composition.png" alt="composition">
+  <figcaption><span class="fignum">图 7.</span> 细胞类型组成（实测 vs 预测）。</figcaption>
+</figure>
+
+<h3>2.5 共享投影 UMAP</h3>
+<figure>
+  <img src="fig_umap_shared_luca_coarse.png" alt="shared UMAP">
+  <figcaption><span class="fignum">图 8.</span> 共享坐标 UMAP：同一投影上左=实测标签、右=预测标签，保证可比；标注一致率。</figcaption>
+</figure>
+<figure>
+  <img src="fig_umap_shared_marker.png" alt="marker score">
+  <figcaption><span class="fignum">图 9.</span> 同一共享坐标上的 marker-score 着色。</figcaption>
+</figure>
+
+<h3>2.6 乳腺癌单细胞级分析</h3>
+<figure>
+  <img src="breast_spatial.png" alt="breast spatial">
+  <figcaption><span class="fignum">图 10.</span> 乳腺癌 Xenium 细胞级空间基因表达（实测/预测/误差）。</figcaption>
+</figure>
+<figure>
+  <img src="breast_annot.png" alt="breast annot">
+  <figcaption><span class="fignum">图 11.</span> 乳腺癌细胞级 H&amp;E 注释。</figcaption>
+</figure>
+<figure>
+  <img src="breast_regions.png" alt="breast regions">
+  <figcaption><span class="fignum">图 12.</span> 乳腺癌细胞级局部 ROI（每窗数百细胞）与图例。</figcaption>
+</figure>
+<figure>
+  <img src="breast_umap.png" alt="breast umap">
+  <figcaption><span class="fignum">图 13.</span> 乳腺癌细胞级共享坐标 UMAP。</figcaption>
+</figure>
+
+<h3>2.7 生存分析</h3>
+<figure>
+  <img src="fig_km_survival.png" alt="KM survival">
+  <figcaption><span class="fignum">图 14.</span> MUC5B 的 Kaplan–Meier 生存曲线（探索性）。注意：此处生存关联基于 TCGA bulk 实测 RNA，<b>非</b> H&amp;E 预测已验证；主分析为预定义连续 log1p(TPM) 单变量 Cox，KM 仅为探索性附图。</figcaption>
+</figure>
+
+<h3>2.8 CNV 与克隆演化</h3>
+<figure>
+  <img src="fig_cna_heatmap.png" alt="CNV heatmap">
+  <figcaption><span class="fignum">图 15.</span> 由预测全转录组推断的逐染色体 CNV 热图。4 组为层次聚类预设聚类数，<b>非已验证的亚克隆</b>；CNV 信号来自预测表达，非实测。</figcaption>
+</figure>
+<figure>
+  <img src="fig_tsne_umap_cnv.png" alt="CNV tSNE UMAP">
+  <figcaption><span class="fignum">图 16.</span> CNV 亚组的 tSNE/UMAP 展示。</figcaption>
+</figure>
+
+<h3>2.9 空间域与邻域富集</h3>
+<figure>
+  <img src="fig_tsne_umap_domain.png" alt="spatial domains">
+  <figcaption><span class="fignum">图 17.</span> 空间域聚类（VISTA-style）的投影展示。</figcaption>
+</figure>
+<figure>
+  <img src="fig_nhood_enrichment.png" alt="neighborhood enrichment">
+  <figcaption><span class="fignum">图 18.</span> 邻域富集分析。</figcaption>
+</figure>
+
+<h3>2.10 三维连续切片重建</h3>
+<figure>
+  <img src="coda_hero.png" alt="CODA 3D">
+  <figcaption><span class="fignum">图 19.</span> 由 17 张真实连续切片（+ 光流插值补全至 281 片）重建的三维组织模型（CODA-style）。组织体积经 Macenko 染色归一化（洋红→H&amp;E）后渲染；虚拟层为插值生成，非实测；z 轴为占位间距，非物理层距。</figcaption>
+</figure>
+<figure class="small">
+  <img src="coda_norm_he.png" alt="normalized H&E">
+  <figcaption><span class="fignum">图 20.</span> 单张归一化 H&amp;E 切片（2D），用于对照三维重建的输入。</figcaption>
+</figure>
+<figure>
+  <img src="spatialz_hero.png" alt="SpatialZ 3D">
+  <figcaption><span class="fignum">图 21.</span> SpatialZ 路线：由 GHIST/CellField 预测的空间转录组（二次推断）重建的三维模型；输入为预测表达，非官方 H&amp;E-only。</figcaption>
+</figure>
+
+<h2>3. 方法</h2>
+<h3>3.1 数据</h3>
+<p>乳腺癌：10x Xenium 人乳腺癌公开数据（167,780 细胞，541 基因，20 类）与 HER2ST spot 数据（Wang 4-fold）。肺腺癌：Xenium LUAD（41,207 细胞，302 真基因）与 TCGA bulk RNA-seq（生存分析）。H&amp;E 与细胞配准通过 homography（M⁻¹）完成，167,780/167,780 细胞全部落在片内。</p>
+<h3>3.2 特征</h3>
+<p>每个细胞的特征 = UNI 1024 维 H&amp;E 嵌入 + DAPI 8 维形态（拼接 1032 维）。乳腺癌采用四尺度层级（cell→patch→region→WSI）。</p>
+<h3>3.3 训练与评估</h3>
+<p>Wang 4-fold（HER2ST spot）与同片随机切分（Xenium）。指标：spot/单细胞 Pearson r、top-SVG/top-HVG PCC、细胞类型准确率（逻辑回归，仅测试集）。</p>
+
+<h2>4. 讨论与局限</h2>
+<div class="warn"><b>重要声明：</b>本结果均为探索性内部评估。缺按供体留出的独立评测、缺核级配准独立验证、缺 GHIST/GHIST+ 同赛道独立基线。生存关联基于 bulk 实测 RNA（非 H&amp;E 预测验证）；CNV/演化来自预测表达；三维重建的虚拟层为插值生成。上述结论均不构成临床结论，需外部验证。</div>
+<p>CellField 在 spot 级与单细胞级均达到或接近 GHIST 发表水平，并提供了更完整的下游分析。后续工作包括：按供体隔离重跑、核级配准误差量化、以及真实含气肺组织的血管/气道三维解剖重建。</p>
+
+<h2>参考文献</h2>
+<ol class="refs">
+<li>GHIST（组织学图像的空间转录组推断，乳腺癌 HER2ST / 肺 Xenium 基线）。</li>
+<li>Hist2Cell（细胞图消息传递）。</li>
+<li>Phoenix / STFlow（条件流匹配生成头）。</li>
+<li>Path2Space / HEST（冻结病理基础模型细胞嵌入）。</li>
+<li>MLLM-HWSI（cell→patch→region→WSI 四尺度层级）。</li>
+<li>CODA（DOI: 10.1038/s41592-022-01650-9，三维组织重建）。</li>
+<li>SpatialZ（多切片空间转录组三维建模）。</li>
+<li>scClassify（R 包，细胞类型注释）。</li>
+</ol>
+
+<p style="margin-top:40px;font-size:.85em;color:#888;">本页为预印版（preprint draft），仅公开匿名汇总结果；不含原始切片、可识别图像、服务器路径或内部日志。全部计算在授权服务器完成。</p>
+
+</article>
+</body>
+</html>
