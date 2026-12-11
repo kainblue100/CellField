@@ -50,51 +50,10 @@
 
 <h2>一图看懂：CellField 架构</h2>
 <div class="card">
-<svg viewBox="0 0 1000 340" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L10 5 L0 10 z" fill="#4f8cff"/>
-    </marker>
-    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1c2740"/><stop offset="1" stop-color="#161e2e"/>
-    </linearGradient>
-  </defs>
-  <g font-family="Microsoft YaHei,Segoe UI,sans-serif" font-size="15" fill="#e8eefc">
-    <rect x="10" y="120" width="150" height="80" rx="12" fill="url(#box)" stroke="#4f8cff" stroke-width="1.5"/>
-    <text x="85" y="152" text-anchor="middle" fill="#9fb0cc" font-size="13">H&amp;E 切片</text>
-    <text x="85" y="176" text-anchor="middle" font-size="13">+ 核分割</text>
-
-    <rect x="210" y="110" width="180" height="100" rx="12" fill="url(#box)" stroke="#4f8cff" stroke-width="1.5"/>
-    <text x="300" y="140" text-anchor="middle" fill="#9fb0cc" font-size="13">细胞图构建</text>
-    <text x="300" y="164" text-anchor="middle" font-size="12">节点 = 细胞</text>
-    <text x="300" y="184" text-anchor="middle" font-size="12">边 = 空间邻接(kNN)</text>
-
-    <rect x="440" y="110" width="180" height="100" rx="12" fill="url(#box)" stroke="#34d399" stroke-width="1.5"/>
-    <text x="530" y="140" text-anchor="middle" fill="#34d399" font-size="13">图消息传递编码器</text>
-    <text x="530" y="166" text-anchor="middle" font-size="12">GraphSAGE 式</text>
-    <text x="530" y="186" text-anchor="middle" font-size="12">2-3 层 · cell-cell 建模</text>
-
-    <rect x="670" y="60" width="300" height="70" rx="12" fill="url(#box)" stroke="#fbbf24" stroke-width="1.5"/>
-    <text x="820" y="88" text-anchor="middle" fill="#fbbf24" font-size="13">条件流匹配头 (Phoenix/STFlow)</text>
-    <text x="820" y="110" text-anchor="middle" font-size="12">v(z_t, t, h) → Euler 采样 → 表达分布</text>
-
-    <rect x="670" y="150" width="300" height="60" rx="12" fill="url(#box)" stroke="#9fb0cc" stroke-width="1.5"/>
-    <text x="820" y="175" text-anchor="middle" fill="#9fb0cc" font-size="13">多任务头 (GHIST)</text>
-    <text x="820" y="195" text-anchor="middle" font-size="12">细胞类型 CE + 邻域组成 MSE</text>
-
-    <rect x="670" y="230" width="300" height="70" rx="12" fill="url(#box)" stroke="#4f8cff" stroke-width="1.5"/>
-    <text x="820" y="258" text-anchor="middle" fill="#4f8cff" font-size="13">输出：单细胞基因表达</text>
-    <text x="820" y="282" text-anchor="middle" font-size="12">(可聚合到 spot · 可外推任意基因)</text>
-
-    <line x1="160" y1="160" x2="210" y2="160" stroke="#4f8cff" stroke-width="2" marker-end="url(#a)"/>
-    <line x1="390" y1="160" x2="440" y2="160" stroke="#4f8cff" stroke-width="2" marker-end="url(#a)"/>
-    <line x1="620" y1="160" x2="670" y2="100" stroke="#fbbf24" stroke-width="2" marker-end="url(#a)"/>
-    <line x1="620" y1="160" x2="670" y2="180" stroke="#9fb0cc" stroke-width="2" marker-end="url(#a)"/>
-    <line x1="820" y1="130" x2="820" y2="230" stroke="#4f8cff" stroke-width="2" marker-end="url(#a)"/>
-    <line x1="820" y1="210" x2="820" y2="230" stroke="#4f8cff" stroke-width="2" marker-end="url(#a)"/>
-  </g>
-</svg>
-<p class="note">核心差异：GHIST 用「逐细胞点回归 + 邻域直方图」，CellField 用「细胞图消息传递 + 流匹配生成式建模」，捕捉细胞间共表达结构。</p>
+<div style="overflow-x:auto" role="region" aria-label="CellField 架构图，可横向滚动" tabindex="0">
+  <img src="cellfield-home-workflow.svg" width="1200" height="652" style="display:block;width:100%;min-width:760px;height:auto" alt="CellField 架构示意：从 H&amp;E 提取细胞特征并构建空间细胞图，经过图消息传递与条件流匹配，输出目标基因面板的单细胞预测表达。实测表达仅用于训练监督。">
+</div>
+<p class="note">实线表示推理，虚线表示训练监督；输出图为示意，非实测。<a href="cellfield-home-workflow.svg">查看原图</a>。</p>
 </div>
 
 <h2>GHIST 的三个盲区 → CellField 的对策</h2>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="652" viewBox="0 0 1200 652" role="img" aria-labelledby="title description">
+  <title id="title">CellField 架构：从 H&amp;E 到单细胞空间表达</title>
+  <desc id="description">三栏依次展示细胞定位与空间构图、图消息传递及条件流匹配、预测表达矩阵和空间表达示意。实测表达只用于训练监督。图中无真实患者数据。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="#28536c" d="M0 0L10 5 0 10Z"/></marker>
+    <marker id="train-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#78548c" d="M0 0L10 5 0 10Z"/></marker>
+    <pattern id="grid" width="19" height="16" patternUnits="userSpaceOnUse"><path d="M0 16V0H19" fill="none" stroke="#fff" stroke-width="2"/></pattern>
+    <style>
+      text{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;fill:#172f40}
+      .title{font-size:30px;font-weight:750}.kicker{font-size:12px;letter-spacing:1.6px;font-weight:750;fill:#28536c}
+      .panel{font-size:21px;font-weight:750}.label{font-size:16px;font-weight:700}
+      .small{font-size:14px;fill:#475c69}.micro{font-size:12px;fill:#475c69}
+      .flow{fill:none;stroke:#28536c;stroke-width:2;marker-end:url(#arrow)}
+      .train{fill:none;stroke:#78548c;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#train-arrow)}
+      .edge{fill:none;stroke:#7e9ca9;stroke-width:2}.dot{fill:#4a8596;stroke:#fff;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1198" height="650" rx="18" fill="#fbfcfd" stroke="#bac8d1" stroke-width="2"/>
+  <text x="32" y="35" class="kicker">CELLFIELD / MODEL ARCHITECTURE</text>
+  <text x="32" y="76" class="title">从 H&amp;E 病理切片到单细胞空间表达</text>
+  <text x="1168" y="73" text-anchor="end" class="small">架构示意 · 不代表某一评测版本</text>
+  <path d="M30 98H1170" stroke="#b8c8d2"/>
+  <rect x="30" y="112" width="319" height="459" rx="9" fill="#f3f7fa" stroke="#c1d1dc"/>
+  <rect x="365" y="112" width="456" height="459" rx="9" fill="#f0f7f6" stroke="#bed4d0"/>
+  <rect x="837" y="112" width="333" height="459" rx="9" fill="#f3f7fa" stroke="#c1d1dc"/>
+  <text x="48" y="145" class="panel">A　图像与空间输入</text>
+  <text x="383" y="145" class="panel">B　CellField 图编码与表达生成</text>
+  <text x="855" y="145" class="panel">C　单细胞预测输出</text>
+
+  <rect x="55" y="169" width="269" height="107" rx="6" fill="#f9edf4" stroke="#d6bacb"/>
+  <path fill="#edc0d8" d="M66 242C86 213 87 189 120 186S162 212 190 202 220 181 246 189 284 219 313 212L313 263H66Z"/>
+  <path fill="none" stroke="#cf91b7" stroke-width="7" d="M71 251C103 224 112 210 135 218S173 253 198 238 234 214 258 222 284 246 309 236"/>
+  <g fill="#855590">
+    <ellipse cx="93" cy="234" rx="4" ry="3"/><ellipse cx="117" cy="207" rx="4" ry="3"/><ellipse cx="137" cy="232" rx="4" ry="3"/><ellipse cx="153" cy="215" rx="4" ry="3"/><ellipse cx="172" cy="244" rx="4" ry="3"/><ellipse cx="198" cy="221" rx="4" ry="3"/><ellipse cx="224" cy="234" rx="4" ry="3"/><ellipse cx="243" cy="206" rx="4" ry="3"/><ellipse cx="266" cy="237" rx="4" ry="3"/><ellipse cx="292" cy="228" rx="4" ry="3"/>
+  </g>
+  <rect x="126" y="201" width="60" height="51" fill="none" stroke="#76416c" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="189" y="299" text-anchor="middle" class="label">H&amp;E 切片与局部图块</text>
+  <path class="flow" d="M189 309V326"/>
+  <rect x="55" y="332" width="269" height="50" rx="6" fill="#fff" stroke="#c1d1dc"/>
+  <text x="189" y="353" text-anchor="middle" class="label">细胞定位与特征提取</text>
+  <text x="189" y="373" text-anchor="middle" class="micro">细胞坐标 · 图像嵌入 · 形态特征</text>
+  <path class="flow" d="M189 387V405"/>
+  <rect x="55" y="411" width="269" height="125" rx="6" fill="#fff" stroke="#c1d1dc"/>
+  <path class="edge" d="M79 468L109 442 149 452 162 481 131 506 96 497 79 468 126 470 109 442M126 470L149 452M126 470L162 481M126 470L131 506M126 470L96 497"/>
+  <g class="dot"><circle cx="79" cy="468" r="6"/><circle cx="109" cy="442" r="6"/><circle cx="149" cy="452" r="6"/><circle cx="162" cy="481" r="6"/><circle cx="131" cy="506" r="6"/><circle cx="96" cy="497" r="6"/><circle cx="126" cy="470" r="8" fill="#176655"/></g>
+  <text x="180" y="467" class="label">构建空间细胞图</text>
+  <text x="180" y="492" class="small">节点：细胞位置</text>
+  <text x="180" y="514" class="small">边：空间近邻 kNN</text>
+
+  <rect x="389" y="170" width="408" height="84" rx="7" fill="#d9eee8" stroke="#91bab0"/>
+  <text x="410" y="195" class="label">图消息传递编码器</text>
+  <text x="410" y="219" class="small">GraphSAGE 式邻域聚合</text>
+  <text x="410" y="239" class="micro">融合每个细胞与邻居的特征</text>
+  <path class="edge" d="M699 218L726 191 760 217 726 235Z M699 218L760 217M726 191V235"/>
+  <g class="dot"><circle cx="699" cy="218" r="6"/><circle cx="726" cy="191" r="6"/><circle cx="760" cy="217" r="6"/><circle cx="726" cy="235" r="6"/></g>
+  <path class="flow" d="M324 473H378V214H388"/>
+  <path class="flow" d="M593 256V272"/>
+  <rect x="389" y="278" width="408" height="126" rx="7" fill="#fff" stroke="#91bab0"/>
+  <text x="410" y="302" class="label">条件流匹配表达头</text>
+  <text x="410" y="325" class="small">以细胞图表征为条件，学习速度场</text>
+  <circle cx="434" cy="354" r="9" fill="#d8e6e9" stroke="#6b909e"/>
+  <circle cx="575" cy="354" r="11" fill="#bbded6" stroke="#548f84"/>
+  <circle cx="746" cy="354" r="13" fill="#61a997" stroke="#387c6c"/>
+  <path class="flow" d="M451 354H558M593 354H725"/>
+  <text x="434" y="385" text-anchor="middle" class="micro">初始噪声</text>
+  <text x="575" y="385" text-anchor="middle" class="micro">Euler 积分</text>
+  <text x="746" y="385" text-anchor="middle" class="micro">表达样本</text>
+  <path class="train" d="M593 463V408"/>
+  <rect x="389" y="468" width="408" height="68" rx="7" fill="#f2eaf5" stroke="#b7a0c2" stroke-dasharray="5 4"/>
+  <text x="407" y="493" class="label">训练监督 · 不进入推理输入</text>
+  <text x="407" y="518" class="small">实测表达；可用时加入细胞类型和邻域组成监督</text>
+
+  <path class="flow" d="M797 335H828V268H879"/>
+  <text x="1003" y="186" text-anchor="middle" class="label">预测的细胞 × 基因矩阵</text>
+  <text x="1003" y="209" text-anchor="middle" class="micro">基因</text>
+  <g transform="translate(916 219)">
+    <rect width="171" height="96" fill="#e4ecf1"/>
+    <path fill="#8db7ce" d="M0 0H38V16H0ZM57 16H95V32H57ZM114 0H152V16H114ZM38 32H76V48H38ZM133 48H171V64H133ZM19 64H57V80H19ZM76 80H114V96H76Z"/>
+    <path fill="#42769e" d="M19 0H38V16H19ZM76 16H95V32H76ZM133 0H152V16H133ZM57 32H76V48H57ZM152 48H171V64H152ZM38 64H57V80H38ZM95 80H114V96H95Z"/>
+    <rect width="171" height="96" fill="url(#grid)" stroke="#b3c5d0"/>
+  </g>
+  <text transform="translate(899 268) rotate(-90)" text-anchor="middle" class="micro">细胞</text>
+  <text x="1003" y="338" text-anchor="middle" class="small">每个位置对应目标基因面板</text>
+  <path class="flow" d="M1003 348V367"/>
+  <rect x="877" y="374" width="252" height="123" rx="5" fill="#eaf0f4" stroke="#c1d1dc"/>
+  <path fill="#d8e4ed" d="M892 474Q905 406 970 402T1048 388Q1089 396 1114 427L1104 466Q1052 488 1003 474T892 474Z"/>
+  <g fill="#608fb1">
+    <circle cx="909" cy="452" r="4"/><circle cx="920" cy="436" r="4"/><circle cx="929" cy="463" r="5"/><circle cx="941" cy="421" r="5"/><circle cx="951" cy="447" r="4"/><circle cx="966" cy="413" r="4"/><circle cx="973" cy="461" r="5"/><circle cx="986" cy="429" r="4"/><circle cx="999" cy="450" r="5"/><circle cx="1009" cy="410" r="4"/><circle cx="1018" cy="465" r="4"/><circle cx="1030" cy="433" r="5"/><circle cx="1080" cy="463" r="4"/><circle cx="1096" cy="447" r="5"/>
+  </g>
+  <g fill="#c7746a">
+    <circle cx="1043" cy="411" r="5"/><circle cx="1052" cy="443" r="5"/><circle cx="1061" cy="404" r="5"/><circle cx="1067" cy="426" r="6"/><circle cx="1083" cy="416" r="5"/><circle cx="1086" cy="438" r="4"/><circle cx="1101" cy="426" r="4"/>
+  </g>
+  <text x="1003" y="519" text-anchor="middle" class="label">映射回原切片坐标</text>
+  <text x="1003" y="544" text-anchor="middle" class="micro">单基因表达图 · 示意，非实测</text>
+
+  <path d="M30 591H1170" stroke="#b8c8d2"/>
+  <path class="flow" d="M33 618H65"/><text x="79" y="623" class="small">推理流程</text>
+  <path class="train" d="M190 618H222"/><text x="236" y="623" class="small">仅训练监督</text>
+  <text x="1168" y="623" text-anchor="end" class="small">切片、矩阵和空间点均为原创示意，不含真实患者数据</text>
+</svg>
