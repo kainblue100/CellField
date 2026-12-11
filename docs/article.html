@@ -63,7 +63,7 @@
 <h2>2. 结果</h2>
 
 <figure>
-  <img src="fig1_workflow.png" alt="CellField architecture">
+  <img src="fig1_architecture.png" alt="CellField architecture">
   <figcaption><span class="fignum">图 1.</span> CellField 架构。左：H&amp;E 图像经核分割构建细胞图（节点特征 = 基础模型嵌入 + 形态特征，边 = 空间 kNN），并引入 cell→patch→region→WSI 四尺度层级。中：图编码器（GraphSAGE 式）进行空间消息传递，随后三头输出——流匹配头（条件速度场 → Euler 采样得表达）、细胞类型头（CE）与邻域组成头（MSE），联合损失 L = L_flow + λ_ct·L_CT + λ_nc·L_NC。右：输出预测的单细胞表达矩阵与细胞类型注释，并支持空间图谱、生存与 CNV/演化等下游分析。</figcaption>
 </figure>
 
@@ -163,6 +163,13 @@
 <p>每个细胞的特征 = UNI 1024 维 H&amp;E 嵌入 + DAPI 8 维形态（拼接 1032 维）。乳腺癌采用四尺度层级（cell→patch→region→WSI）。</p>
 <h3>3.3 训练与评估</h3>
 <p>Wang 4-fold（HER2ST spot）与同片随机切分（Xenium）。指标：spot/单细胞 Pearson r、top-SVG/top-HVG PCC、细胞类型准确率（逻辑回归，仅测试集）。</p>
+<h3>3.4 模型方程</h3>
+<p>图编码器（GraphSAGE 式）在第 <i>r</i> 层的消息聚合与残差更新为：</p>
+<p style="text-align:center"><i>m<sub>i</sub></i><sup>(r)</sup> = Σ<sub><i>j</i>∈<i>N</i><sub>i</sub></sub> <i>α<sub>ij</sub></i> <i>W<sub>m</sub></i> <i>h<sub>j</sub></i><sup>(r)</sup>，&nbsp;&nbsp;<i>h<sub>i</sub></i><sup>(r+1)</sup> = <i>h<sub>i</sub></i><sup>(r)</sup> + ReLU( <i>W<sub>u</sub></i> [<i>h<sub>i</sub></i><sup>(r)</sup> ‖ <i>m<sub>i</sub></i><sup>(r)</sup>] )</p>
+<p>流匹配头以条件速度场建模表达联合分布：</p>
+<p style="text-align:center"><i>dz/dt</i> = <i>v<sub>θ</sub></i>(<i>z</i>, <i>t</i>, <i>h</i>)</p>
+<p>经 Euler 采样得到预测表达 <i>ŷ</i>。总损失为三头加权：</p>
+<p style="text-align:center"><i>L</i> = <i>L<sub>flow</sub></i> + <i>λ<sub>ct</sub></i>·<i>L<sub>CT</sub></i> + <i>λ<sub>nc</sub></i>·<i>L<sub>NC</sub></i></p>
 
 <h2>4. 讨论与局限</h2>
 <div class="warn"><b>重要声明：</b>本结果均为探索性内部评估。缺按供体留出的独立评测、缺核级配准独立验证、缺 GHIST/GHIST+ 同赛道独立基线。生存关联基于 bulk 实测 RNA（非 H&amp;E 预测验证）；CNV/演化来自预测表达。上述结论均不构成临床结论，需外部验证。</div>
@@ -200,7 +207,7 @@
 <h2>2. Results</h2>
 
 <figure>
-  <img src="fig1_workflow.png" alt="CellField architecture">
+  <img src="fig1_architecture.png" alt="CellField architecture">
   <figcaption><span class="fignum">Figure 1.</span> CellField architecture. Left: H&amp;E images undergo nuclear segmentation to build a cell graph (node features = foundation-model embedding + morphology; edges = spatial kNN), with a cell→patch→region→WSI four-scale hierarchy. Middle: a GraphSAGE-style graph encoder performs spatial message passing, followed by three heads — a flow-matching head (conditional velocity field → Euler sampling → expression), a cell-type head (CE), and a neighborhood-composition head (MSE), with joint loss L = L_flow + λ_ct·L_CT + λ_nc·L_NC. Right: predicted single-cell expression matrix and cell-type annotation, supporting downstream spatial maps, survival, and CNV/evolution analyses.</figcaption>
 </figure>
 
@@ -300,6 +307,13 @@
 <p>Per-cell features = UNI 1024-d H&amp;E embedding + DAPI 8-d morphology (concatenated 1032-d). Breast uses a four-scale hierarchy (cell→patch→region→WSI).</p>
 <h3>3.3 Training and evaluation</h3>
 <p>Wang 4-fold (HER2ST spot) and within-slide random split (Xenium). Metrics: spot/single-cell Pearson r, top-SVG/top-HVG PCC, and cell-type accuracy (logistic regression, test set only).</p>
+<h3>3.4 Model equations</h3>
+<p>The graph encoder (GraphSAGE-style) performs message aggregation and residual update at layer <i>r</i>:</p>
+<p style="text-align:center"><i>m<sub>i</sub></i><sup>(r)</sup> = Σ<sub><i>j</i>∈<i>N</i><sub>i</sub></sub> <i>α<sub>ij</sub></i> <i>W<sub>m</sub></i> <i>h<sub>j</sub></i><sup>(r)</sup>,&nbsp;&nbsp;<i>h<sub>i</sub></i><sup>(r+1)</sup> = <i>h<sub>i</sub></i><sup>(r)</sup> + ReLU( <i>W<sub>u</sub></i> [<i>h<sub>i</sub></i><sup>(r)</sup> ‖ <i>m<sub>i</sub></i><sup>(r)</sup>] )</p>
+<p>The flow-matching head models a conditional velocity field for the joint expression distribution:</p>
+<p style="text-align:center"><i>dz/dt</i> = <i>v<sub>θ</sub></i>(<i>z</i>, <i>t</i>, <i>h</i>)</p>
+<p>Euler sampling yields predicted expression <i>ŷ</i>. The total loss is a weighted sum of the three heads:</p>
+<p style="text-align:center"><i>L</i> = <i>L<sub>flow</sub></i> + <i>λ<sub>ct</sub></i>·<i>L<sub>CT</sub></i> + <i>λ<sub>nc</sub></i>·<i>L<sub>NC</sub></i></p>
 
 <h2>4. Discussion and limitations</h2>
 <div class="warn"><b>Important note:</b> All results are exploratory internal evaluations. Independent donor-held-out evaluation, nuclear-level registration validation, and same-track independent GHIST/GHIST+ baselines are lacking. Survival association is based on bulk measured RNA (not H&amp;E-prediction validation); CNV/evolution derives from predicted expression. None of these conclusions are clinical conclusions and require external validation.</div>
