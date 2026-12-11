@@ -1,12 +1,90 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>CellField Serial 3D — CODA</title>
-<style>body{margin:0;background:#0e1420;color:#e8eefc;font-family:Arial;text-align:center}
-img{max-width:90vw;max-height:70vh;margin:10px auto;border-radius:8px}
-.note{font-size:13px;color:#9fb0cc;padding:10px}</style></head>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField · 连续切片三维重建（CODA-style）</title>
+<style>
+  :root{--bg:#0e1420;--panel:#161e2e;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff;--accent2:#34d399;--warn:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px}
+  h1{font-size:1.7rem;margin:0 0 6px}
+  h2{font-size:1.25rem;margin:30px 0 12px;padding-left:10px;border-left:3px solid var(--accent)}
+  h3{font-size:1.05rem;margin:16px 0 8px;color:var(--accent2)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}
+  .note{color:var(--muted);font-size:.88rem}
+  .warn{background:#2a2113;border:1px solid #6b4d1a;border-radius:10px;padding:12px 16px;font-size:.9rem;margin:14px 0}
+  img{max-width:100%;border-radius:8px;border:1px solid var(--line);margin:8px 0}
+  .flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .fbox{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:.9rem;text-align:center}
+  .farrow{color:var(--accent);font-size:1.2rem}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+  th{background:#1c2740;color:var(--accent)}
+  a{color:var(--accent)}
+</style>
+</head>
 <body>
-<h2 style="padding-top:16px">Serial lung 3D — CODA-style tissue volume</h2>
-<div class="note">saturation>=20 tissue mask · optical-flow virtual H&E · z=placeholder</div>
-<img src="coda_hero.png" alt="CODA 3D hero">
-<img src="coda_turntable.gif" alt="CODA 3D turntable">
-<div class="note">左：静态视角 · 右：自动旋转（转盘）</div>
-</body></html>
+<div class="wrap">
+<p><a href="index.html">← 返回首页</a></p>
+<h1>连续切片三维重建 · CODA-style（281 层）</h1>
+<p class="note">17 张真实 H&amp;E 切片（编号 1/21/41/…/281，非相邻）+ 264 张插值层，CODA-style 体积渲染。</p>
+
+<div class="card">
+<h3>流程图</h3>
+<div class="flow">
+  <div class="fbox">17 张 H&amp;E 切片<br><span class="note">(全片 21.6×51.9 mm)</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox">组织轮廓配准<br><span class="note">(PCA 相似，Dice 0.78–0.92)</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox">补全 281 层<br><span class="note">(17 实测 + 264 线性插值)</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox">组织类型分割<br><span class="note">(空腔/基质/病灶)</span></div>
+  <div class="farrow">→</div>
+  <div class="fbox">体积渲染<br><span class="note">(ray-march)</span></div>
+</div>
+</div>
+
+<h2>步骤 1 · 输入：17 张 H&amp;E 切片</h2>
+<div class="card">
+<p><b>方法：</b>读取 17 张 MRXS 全切片，取 level-6（17.5 µm/px，1231×2963 竖版），正确保留纵横比（此前宽高反了，已修正）。</p>
+<p><b>结果：</b>组织占整片 79–90%（整片肺组织，含肺泡区 + 致密病灶）。</p>
+<img src="coda_step1_slices.png" alt="17 slices">
+<p class="note">片号 1/21/41/…/281 为编号，不代表物理层距。</p>
+</div>
+
+<h2>步骤 2 · 组织轮廓配准</h2>
+<div class="card">
+<p><b>方法：</b>以片 141 为参考，用组织掩膜几何主轴（PCA：中心+方向+尺度）做相似变换，对齐到同一坐标。</p>
+<p><b>结果：</b>组织轮廓 Dice <b>0.78–0.92</b>（IoU 0.64–0.85）。</p>
+<div class="warn"><b>诚实声明：</b>内部结构配准<b>未验证</b>——17 片非相邻，肺泡纹理重复、无可靠内部地标，ORB 残差 5.7–10.6 mm。仅用相对 XY（轮廓级），不声称内部结构对齐。</div>
+</div>
+
+<h2>步骤 3 · 补全 281 层</h2>
+<div class="card">
+<p><b>方法：</b>在相邻真实切片之间线性插值（基线）+ 光流插值（对照），生成 264 张合成层，共 281 层连续。</p>
+<p><b>结果：</b>组织覆盖 NN 0.834 / linear 0.895 / flow 0.900（合成层）。</p>
+<div class="warn"><b>281 层不称"实测"</b>：仅 17 张真实切片可追溯；264 张为插值生成。物理层距未知，只用相对层号 1–281。</div>
+</div>
+
+<h2>步骤 4 · 组织类型分割</h2>
+<div class="card">
+<p><b>方法：</b>按 H&amp;E 颜色做启发式分类：白色空腔/背景、粉色基质、紫色病灶。</p>
+<p><b>结果：</b>三分类体积（空腔透明、基质粉、病灶紫），用于彩色渲染。</p>
+</div>
+
+<h2>步骤 5 · 体积渲染（最终模型）</h2>
+<div class="card">
+<img src="coda_class_hero.png" alt="CODA-style 3D">
+<img src="coda_class_turntable.gif" alt="turntable">
+<p class="note">颜色：<span style="color:#e99">■ 基质（粉）</span> <span style="color:#b8d">■ 病灶（紫）</span>，空腔透明。</p>
+</div>
+
+<div class="warn">
+<b>CODA-style 声明：</b>本路线只跑了组织掩膜 + 线性/光流插值 + 颜色启发式分割 + ray-march。以下官方步骤<b>未运行</b>：Hover-Net 核分割、PR 组成调整、官方 CODA 配准。因此<b>不作定量形态/连通性/分子准确性结论</b>；内部结构配准未验证，物理层距未知。
+</div>
+
+</div>
+</body>
+</html>
