@@ -63,7 +63,7 @@
 <h2>2. 结果</h2>
 
 <figure>
-  <img src="fig1_architecture.svg" alt="CellField architecture">
+  <img src="fig1_workflow.png" alt="CellField architecture">
   <figcaption><span class="fignum">图 1.</span> CellField 架构。左：H&amp;E 图像经核分割构建细胞图（节点特征 = 基础模型嵌入 + 形态特征，边 = 空间 kNN），并引入 cell→patch→region→WSI 四尺度层级。中：图编码器（GraphSAGE 式）进行空间消息传递，随后三头输出——流匹配头（条件速度场 → Euler 采样得表达）、细胞类型头（CE）与邻域组成头（MSE），联合损失 L = L_flow + λ_ct·L_CT + λ_nc·L_NC。右：输出预测的单细胞表达矩阵与细胞类型注释，并支持空间图谱、生存与 CNV/演化等下游分析。</figcaption>
 </figure>
 
@@ -200,7 +200,7 @@
 <h2>2. Results</h2>
 
 <figure>
-  <img src="fig1_architecture.svg" alt="CellField architecture">
+  <img src="fig1_workflow.png" alt="CellField architecture">
   <figcaption><span class="fignum">Figure 1.</span> CellField architecture. Left: H&amp;E images undergo nuclear segmentation to build a cell graph (node features = foundation-model embedding + morphology; edges = spatial kNN), with a cell→patch→region→WSI four-scale hierarchy. Middle: a GraphSAGE-style graph encoder performs spatial message passing, followed by three heads — a flow-matching head (conditional velocity field → Euler sampling → expression), a cell-type head (CE), and a neighborhood-composition head (MSE), with joint loss L = L_flow + λ_ct·L_CT + λ_nc·L_NC. Right: predicted single-cell expression matrix and cell-type annotation, supporting downstream spatial maps, survival, and CNV/evolution analyses.</figcaption>
 </figure>
 
