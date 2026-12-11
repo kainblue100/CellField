@@ -1,0 +1,17 @@
+{
+  "method": "CODA-style (tissue mask + linear interpolation + ray-march)",
+  "layers": "281 = 17 measured (traced) + 264 synthetic (linear interpolation)",
+  "registration": "tissue-outline PCA similarity (Dice 0.78-0.92); internal structure UNVERIFIED",
+  "z": "relative layer id 1..281, physical spacing UNKNOWN",
+  "unrun_official_steps": [
+    "Hover-Net nuclear segmentation",
+    "PR composition adjustment",
+    "official CODA registration"
+  ],
+  "not_claimed": [
+    "measured 281 layers",
+    "physical geometry",
+    "molecular accuracy",
+    "quantitative morphology/connectivity"
+  ]
+}
