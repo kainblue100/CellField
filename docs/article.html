@@ -7,15 +7,16 @@
 <style>
   :root{--ink:#1a1a1a;--muted:#555;--accent:#1a5fb4;--line:#ddd;--bg:#fff;}
   *{box-sizing:border-box}
-  body{margin:0;background:#fafafa;color:var(--ink);
-    font-family:Georgia,'Times New Roman','Songti SC',serif;line-height:1.65;}
-  article{max-width:880px;margin:0 auto;background:#fff;padding:56px 64px;
-    box-shadow:0 0 0 1px var(--line);}
-  h1{font-size:2.1em;line-height:1.25;margin:0 0 12px;font-weight:700;}
-  .subtitle{font-size:1.1em;color:var(--muted);margin:0 0 20px;}
-  .authors{font-size:1.05em;margin:0 0 6px;}
+  body{margin:0;background:#fafafa;color:var(--ink);font-family:Georgia,'Times New Roman','Songti SC',serif;line-height:1.65;}
+  .langbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;text-align:right;z-index:10;}
+  .langbar button{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:6px 14px;margin-left:8px;border-radius:4px;cursor:pointer;font-size:.9em;}
+  .langbar button.active{background:var(--accent);color:#fff;}
+  article{max-width:880px;margin:0 auto;background:#fff;padding:48px 64px;box-shadow:0 0 0 1px var(--line);}
+  h1{font-size:2.05em;line-height:1.25;margin:0 0 12px;font-weight:700;}
+  .subtitle{font-size:1.08em;color:var(--muted);margin:0 0 20px;}
+  .authors{font-size:1.02em;margin:0 0 6px;}
   .affil{font-size:.9em;color:var(--muted);margin:0 0 4px;}
-  .abstract{background:#f6f8fa;border-left:3px solid var(--accent);padding:16px 20px;margin:24px 0;font-size:.98em;}
+  .abstract{background:#f6f8fa;border-left:3px solid var(--accent);padding:16px 20px;margin:24px 0;font-size:.97em;}
   .abstract h2{margin:0 0 8px;font-size:1.1em;}
   h2{font-size:1.5em;margin:36px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px;}
   h3{font-size:1.15em;margin:26px 0 10px;}
@@ -23,8 +24,7 @@
   figure{margin:24px 0;text-align:center;}
   figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;}
   figure.small img{max-width:640px;}
-  figcaption{font-size:.88em;color:var(--muted);margin-top:8px;text-align:justify;
-    padding:0 8px;}
+  figcaption{font-size:.88em;color:var(--muted);margin-top:8px;text-align:justify;padding:0 8px;}
   .fignum{font-weight:700;color:var(--accent);}
   table{border-collapse:collapse;margin:16px auto;font-size:.92em;}
   th,td{border:1px solid var(--line);padding:6px 12px;text-align:center;}
@@ -38,8 +38,14 @@
 </style>
 </head>
 <body>
+<div class="langbar">
+  <button id="btn-zh" class="active" onclick="setLang('zh')">中文</button>
+  <button id="btn-en" onclick="setLang('en')">English</button>
+</div>
 <article>
 
+<!-- ===================== CHINESE ===================== -->
+<div id="zh">
 <h1>CellField：从 H&amp;E 组织图像预测单细胞空间基因表达</h1>
 <p class="subtitle">一种融合病理基础模型、细胞图消息传递与多尺度层级归纳偏置的生成式框架，用于单细胞空间转录组的组织学推断</p>
 <p class="authors">（作者待定）</p>
@@ -51,101 +57,103 @@
 </div>
 
 <h2>1. 引言</h2>
-<p>空间转录组学提供了组织内基因表达的空间图谱，但高通量原位测序（Xenium、Visium 等）成本高、通量受限。由 H&amp;E 组织图像推断空间基因表达，可实现大规模、低成本的分子表型重建。GHIST 通过核分割与 UNet 回归在该方向取得进展，但其（i）邻域信息仅用细胞类型直方图近似，（ii）逐细胞点回归无法建模共表达联合分布，（iii）缺少跨尺度组织上下文。</p>
+<p>空间转录组学提供了组织内基因表达的空间图谱，但高通量原位测序成本高、通量受限。由 H&amp;E 组织图像推断空间基因表达，可实现大规模、低成本的分子表型重建。GHIST 通过核分割与 UNet 回归在该方向取得进展，但其（i）邻域信息仅用细胞类型直方图近似，（ii）逐细胞点回归无法建模共表达联合分布，（iii）缺少跨尺度组织上下文。</p>
 <p>CellField 针对上述三个盲区，综合 Hist2Cell（细胞图消息传递）、Phoenix/STFlow（流匹配生成）、Path2Space/HEST（冻结病理基础模型嵌入）、sCellST（核形态）与 MLLM-HWSI（层级多尺度）的优势。本预印版报告其架构、在乳腺癌与肺腺癌上的基准结果，以及一系列下游分析。</p>
 
 <h2>2. 结果</h2>
 
-<h3>2.1 架构概述</h3>
-<p>CellField 流程：H&amp;E 切片 → 核分割 → 每个细胞提取（基础模型嵌入 + 形态特征）→ kNN 细胞图 → 图编码器（GraphSAGE 式，2–3 层）→ 三头输出：<b>流匹配头</b>（条件速度场，Euler 采样得表达）、<b>细胞类型头</b>（CE 损失）、<b>邻域组成头</b>（邻域 one-hot 均值的 MSE）。损失 <code>L = L_flow + λ_ct·L_CT + λ_nc·L_NC</code>。乳腺癌采用四尺度层级（cell→patch→region→WSI）。</p>
+<figure>
+  <img src="fig1_architecture.svg" alt="CellField architecture">
+  <figcaption><span class="fignum">图 1.</span> CellField 架构。左：H&amp;E 图像经核分割构建细胞图（节点特征 = 基础模型嵌入 + 形态特征，边 = 空间 kNN），并引入 cell→patch→region→WSI 四尺度层级。中：图编码器（GraphSAGE 式）进行空间消息传递，随后三头输出——流匹配头（条件速度场 → Euler 采样得表达）、细胞类型头（CE）与邻域组成头（MSE），联合损失 L = L_flow + λ_ct·L_CT + λ_nc·L_NC。右：输出预测的单细胞表达矩阵与细胞类型注释，并支持空间图谱、生存与 CNV/演化等下游分析。</figcaption>
+</figure>
 
-<h3>2.2 与 GHIST 的公平基准（乳腺癌，HER2ST spot 级）</h3>
+<h3>2.1 与 GHIST 的公平基准（乳腺癌，HER2ST spot 级）</h3>
 <p>采用 GHIST 同款 HER2ST 公开数据与 Wang 4-fold 协议，CellField 在 spot 级基因相关性上超过 GHIST 发表值（PCC 0.210 vs 0.160），top-SVG 与 top-HVG 达到或接近 GHIST 水平。</p>
 <figure>
   <img src="breast_fair_vs_ghist.png" alt="fair vs GHIST">
-  <figcaption><span class="fignum">图 1.</span> 乳腺癌 HER2ST spot 级公平对比。CellField（UNI+DAPI）与 GHIST 发表值在 PCC、top-SVG、top-HVG 上的对比。数值为 Wang 4-fold 平均 Pearson r。</figcaption>
+  <figcaption><span class="fignum">图 2.</span> 乳腺癌 HER2ST spot 级公平对比。CellField（UNI+DAPI）与 GHIST 发表值在 PCC、top-SVG、top-HVG 上的对比（Wang 4-fold 平均 Pearson r）。</figcaption>
 </figure>
 <figure>
   <img src="breast_her2st_per_fold.png" alt="per-fold">
-  <figcaption><span class="fignum">图 2.</span> HER2ST 分 fold 结果。4 个 fold 的 PCC（全基因）、top-SVG、top-HVG，虚线为 GHIST 发表值。</figcaption>
+  <figcaption><span class="fignum">图 3.</span> HER2ST 分 fold 结果。4 个 fold 的 PCC（全基因）、top-SVG、top-HVG，虚线为 GHIST 发表值。</figcaption>
 </figure>
 
-<h3>2.3 单细胞空间基因表达预测（肺腺癌，Xenium）</h3>
+<h3>2.2 单细胞空间基因表达预测（肺腺癌，Xenium）</h3>
 <figure>
   <img src="fig_spatial_genes.png" alt="spatial genes">
-  <figcaption><span class="fignum">图 3.</span> 空间基因表达：实测（measured）、CellField 预测（predicted）与误差（difference）。误差图附色条与表达量对比，用于量化预测偏差而非仅视觉比较。</figcaption>
+  <figcaption><span class="fignum">图 4.</span> 空间基因表达：实测、CellField 预测与误差（含色条与表达量对比）。</figcaption>
 </figure>
 <figure>
   <img src="fig_gene_v2.png" alt="per-gene PCC">
-  <figcaption><span class="fignum">图 4.</span> 逐基因 Pearson r 分布、Top-30 基因与"预测 vs 实测"均值散点（含相关系数）。</figcaption>
+  <figcaption><span class="fignum">图 5.</span> 逐基因 Pearson r 分布、Top-30 基因与"预测 vs 实测"均值散点。</figcaption>
 </figure>
 
-<h3>2.4 细胞类型注释</h3>
+<h3>2.3 细胞类型注释</h3>
 <figure>
   <img src="fig_annot_he_luca.png" alt="H&E annotation">
-  <figcaption><span class="fignum">图 5.</span> 细胞类型注释叠加回 H&amp;E：左=参考注释（实测表达），右=CellField 预测表达推导的注释，标题标注整体准确率；图例置于侧边。</figcaption>
+  <figcaption><span class="fignum">图 6.</span> 细胞类型注释叠加回 H&amp;E：左=参考注释，右=CellField 预测注释，标题标注整体准确率，图例置于侧边。</figcaption>
 </figure>
 <figure>
   <img src="fig_annot_he_regions.png" alt="multi-region annotation">
-  <figcaption><span class="fignum">图 6.</span> 多区域 H&amp;E 注释放大（4 个 ROI），含细胞谱系图例。</figcaption>
+  <figcaption><span class="fignum">图 7.</span> 多区域 H&amp;E 注释放大（4 个 ROI），含细胞谱系图例。</figcaption>
 </figure>
 <figure>
   <img src="fig_celltype_composition.png" alt="composition">
-  <figcaption><span class="fignum">图 7.</span> 细胞类型组成（实测 vs 预测）。</figcaption>
+  <figcaption><span class="fignum">图 8.</span> 细胞类型组成（实测 vs 预测）。</figcaption>
 </figure>
 
-<h3>2.5 共享投影 UMAP</h3>
+<h3>2.4 共享投影 UMAP</h3>
 <figure>
   <img src="fig_umap_shared_luca_coarse.png" alt="shared UMAP">
-  <figcaption><span class="fignum">图 8.</span> 共享坐标 UMAP：同一投影上左=实测标签、右=预测标签，保证可比；标注一致率。</figcaption>
+  <figcaption><span class="fignum">图 9.</span> 共享坐标 UMAP：同一投影上左=实测标签、右=预测标签，标注一致率。</figcaption>
 </figure>
 <figure>
   <img src="fig_umap_shared_marker.png" alt="marker score">
-  <figcaption><span class="fignum">图 9.</span> 同一共享坐标上的 marker-score 着色。</figcaption>
+  <figcaption><span class="fignum">图 10.</span> 同一共享坐标上的 marker-score 着色。</figcaption>
 </figure>
 
-<h3>2.6 乳腺癌单细胞级分析</h3>
+<h3>2.5 乳腺癌单细胞级分析</h3>
 <figure>
   <img src="breast_spatial.png" alt="breast spatial">
-  <figcaption><span class="fignum">图 10.</span> 乳腺癌 Xenium 细胞级空间基因表达（实测/预测/误差）。</figcaption>
+  <figcaption><span class="fignum">图 11.</span> 乳腺癌 Xenium 细胞级空间基因表达（实测/预测/误差）。</figcaption>
 </figure>
 <figure>
   <img src="breast_annot.png" alt="breast annot">
-  <figcaption><span class="fignum">图 11.</span> 乳腺癌细胞级 H&amp;E 注释。</figcaption>
+  <figcaption><span class="fignum">图 12.</span> 乳腺癌细胞级 H&amp;E 注释。</figcaption>
 </figure>
 <figure>
   <img src="breast_regions.png" alt="breast regions">
-  <figcaption><span class="fignum">图 12.</span> 乳腺癌细胞级局部 ROI（每窗数百细胞）与图例。</figcaption>
+  <figcaption><span class="fignum">图 13.</span> 乳腺癌细胞级局部 ROI（每窗数百细胞）与图例。</figcaption>
 </figure>
 <figure>
   <img src="breast_umap.png" alt="breast umap">
-  <figcaption><span class="fignum">图 13.</span> 乳腺癌细胞级共享坐标 UMAP。</figcaption>
+  <figcaption><span class="fignum">图 14.</span> 乳腺癌细胞级共享坐标 UMAP。</figcaption>
 </figure>
 
-<h3>2.7 生存分析</h3>
+<h3>2.6 生存分析</h3>
 <figure>
   <img src="fig_km_survival.png" alt="KM survival">
-  <figcaption><span class="fignum">图 14.</span> MUC5B 的 Kaplan–Meier 生存曲线（探索性）。注意：此处生存关联基于 TCGA bulk 实测 RNA，<b>非</b> H&amp;E 预测已验证；主分析为预定义连续 log1p(TPM) 单变量 Cox，KM 仅为探索性附图。</figcaption>
+  <figcaption><span class="fignum">图 15.</span> MUC5B 的 Kaplan–Meier 生存曲线（探索性）。生存关联基于 TCGA bulk 实测 RNA，<b>非</b> H&amp;E 预测已验证；主分析为预定义连续 log1p(TPM) 单变量 Cox，KM 仅为探索性附图。</figcaption>
 </figure>
 
-<h3>2.8 CNV 与克隆演化</h3>
+<h3>2.7 CNV 与克隆演化</h3>
 <figure>
   <img src="fig_cna_heatmap.png" alt="CNV heatmap">
-  <figcaption><span class="fignum">图 15.</span> 由预测全转录组推断的逐染色体 CNV 热图。4 组为层次聚类预设聚类数，<b>非已验证的亚克隆</b>；CNV 信号来自预测表达，非实测。</figcaption>
+  <figcaption><span class="fignum">图 16.</span> 由预测全转录组推断的逐染色体 CNV 热图。4 组为层次聚类预设聚类数，<b>非已验证的亚克隆</b>；CNV 信号来自预测表达，非实测。</figcaption>
 </figure>
 <figure>
   <img src="fig_tsne_umap_cnv.png" alt="CNV tSNE UMAP">
-  <figcaption><span class="fignum">图 16.</span> CNV 亚组的 tSNE/UMAP 展示。</figcaption>
+  <figcaption><span class="fignum">图 17.</span> CNV 亚组的 tSNE/UMAP 展示。</figcaption>
 </figure>
 
-<h3>2.9 空间域与邻域富集</h3>
+<h3>2.8 空间域与邻域富集</h3>
 <figure>
   <img src="fig_tsne_umap_domain.png" alt="spatial domains">
-  <figcaption><span class="fignum">图 17.</span> 空间域聚类（VISTA-style）的投影展示。</figcaption>
+  <figcaption><span class="fignum">图 18.</span> 空间域聚类（VISTA-style）的投影展示。</figcaption>
 </figure>
 <figure>
   <img src="fig_nhood_enrichment.png" alt="neighborhood enrichment">
-  <figcaption><span class="fignum">图 18.</span> 邻域富集分析。</figcaption>
+  <figcaption><span class="fignum">图 19.</span> 邻域富集分析。</figcaption>
 </figure>
 
 <h2>3. 方法</h2>
@@ -171,7 +179,153 @@
 </ol>
 
 <p style="margin-top:40px;font-size:.85em;color:#888;">本页为预印版（preprint draft），仅公开匿名汇总结果；不含原始切片、可识别图像、服务器路径或内部日志。全部计算在授权服务器完成。</p>
+</div>
+
+<!-- ===================== ENGLISH ===================== -->
+<div id="en" style="display:none">
+<h1>CellField: Predicting Single-Cell Spatial Gene Expression from H&amp;E Histology</h1>
+<p class="subtitle">A generative framework combining pathology foundation-model features, cell-graph message passing, and multi-scale hierarchical inductive bias for histology-based single-cell spatial transcriptomics</p>
+<p class="authors">(Authors TBD)</p>
+<p class="affil">(Affiliations TBD)</p>
+
+<div class="abstract">
+<h2>Abstract</h2>
+<p>Inferring single-cell spatial gene expression from routine hematoxylin-and-eosin (H&amp;E) sections is a central challenge linking morphology to molecular phenotype. Existing methods such as GHIST rely on pointwise regression and struggle to model inter-cellular co-expression structure and tissue-level context. We propose <b>CellField</b>, which combines (i) frozen pathology foundation-model cell embeddings (UNI/CTransPath) with nuclear morphology features, (ii) cell-graph message passing for spatial neighborhoods, and (iii) an MLLM-HWSI-inspired cell→patch→region→WSI four-scale hierarchical inductive bias, and uses conditional flow matching as a generative head to model the joint expression distribution. On 10x Xenium breast and lung adenocarcinoma data, CellField matches or exceeds published GHIST performance on spot-level gene correlation (HER2ST Wang 4-fold, Pearson r = 0.210 vs GHIST 0.160) and single-cell top-SVG prediction (0.273 vs 0.270), with cell-type annotation accuracy on par with GHIST. We further provide survival analysis, CNV/clonal evolution, and spatial-domain analyses, and strictly distinguish measured, predicted, and generated data sources.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>Spatial transcriptomics provides a spatial map of gene expression in tissue, but high-throughput in-situ sequencing is costly and low-throughput. Inferring spatial gene expression from H&amp;E histology enables large-scale, low-cost molecular phenotyping. GHIST advanced this direction via nuclear segmentation and UNet regression, but (i) its neighborhood information approximates only cell-type histograms, (ii) per-cell pointwise regression cannot model the joint co-expression distribution, and (iii) it lacks cross-scale tissue context.</p>
+<p>CellField addresses these three gaps by integrating the strengths of Hist2Cell (cell-graph message passing), Phoenix/STFlow (flow-matching generation), Path2Space/HEST (frozen pathology foundation-model embeddings), sCellST (nuclear morphology), and MLLM-HWSI (hierarchical multi-scale). This preprint reports its architecture, benchmark results on breast and lung adenocarcinoma, and a series of downstream analyses.</p>
+
+<h2>2. Results</h2>
+
+<figure>
+  <img src="fig1_architecture.svg" alt="CellField architecture">
+  <figcaption><span class="fignum">Figure 1.</span> CellField architecture. Left: H&amp;E images undergo nuclear segmentation to build a cell graph (node features = foundation-model embedding + morphology; edges = spatial kNN), with a cell→patch→region→WSI four-scale hierarchy. Middle: a GraphSAGE-style graph encoder performs spatial message passing, followed by three heads — a flow-matching head (conditional velocity field → Euler sampling → expression), a cell-type head (CE), and a neighborhood-composition head (MSE), with joint loss L = L_flow + λ_ct·L_CT + λ_nc·L_NC. Right: predicted single-cell expression matrix and cell-type annotation, supporting downstream spatial maps, survival, and CNV/evolution analyses.</figcaption>
+</figure>
+
+<h3>2.1 Fair benchmark against GHIST (breast, HER2ST spot-level)</h3>
+<p>Using the same HER2ST public data and Wang 4-fold protocol as GHIST, CellField exceeds the published GHIST spot-level gene correlation (PCC 0.210 vs 0.160), with top-SVG and top-HVG at or near GHIST levels.</p>
+<figure>
+  <img src="breast_fair_vs_ghist.png" alt="fair vs GHIST">
+  <figcaption><span class="fignum">Figure 2.</span> Breast HER2ST spot-level fair comparison. CellField (UNI+DAPI) vs published GHIST on PCC, top-SVG, and top-HVG (Wang 4-fold mean Pearson r).</figcaption>
+</figure>
+<figure>
+  <img src="breast_her2st_per_fold.png" alt="per-fold">
+  <figcaption><span class="fignum">Figure 3.</span> HER2ST per-fold results. PCC (all genes), top-SVG, and top-HVG for 4 folds; dashed lines denote published GHIST values.</figcaption>
+</figure>
+
+<h3>2.2 Single-cell spatial gene-expression prediction (lung adenocarcinoma, Xenium)</h3>
+<figure>
+  <img src="fig_spatial_genes.png" alt="spatial genes">
+  <figcaption><span class="fignum">Figure 4.</span> Spatial gene expression: measured, CellField predicted, and difference (with colorbar and expression comparison).</figcaption>
+</figure>
+<figure>
+  <img src="fig_gene_v2.png" alt="per-gene PCC">
+  <figcaption><span class="fignum">Figure 5.</span> Per-gene Pearson r distribution, Top-30 genes, and predicted-vs-measured mean scatter.</figcaption>
+</figure>
+
+<h3>2.3 Cell-type annotation</h3>
+<figure>
+  <img src="fig_annot_he_luca.png" alt="H&E annotation">
+  <figcaption><span class="fignum">Figure 6.</span> Cell-type annotation overlaid on H&amp;E: left = reference annotation, right = CellField-derived annotation, with overall accuracy in the title and a side legend.</figcaption>
+</figure>
+<figure>
+  <img src="fig_annot_he_regions.png" alt="multi-region annotation">
+  <figcaption><span class="fignum">Figure 7.</span> Multi-region H&amp;E annotation zooms (4 ROIs) with cell-lineage legend.</figcaption>
+</figure>
+<figure>
+  <img src="fig_celltype_composition.png" alt="composition">
+  <figcaption><span class="fignum">Figure 8.</span> Cell-type composition (measured vs predicted).</figcaption>
+</figure>
+
+<h3>2.4 Shared-projection UMAP</h3>
+<figure>
+  <img src="fig_umap_shared_luca_coarse.png" alt="shared UMAP">
+  <figcaption><span class="fignum">Figure 9.</span> Shared-coordinate UMAP: same projection, left = measured labels, right = predicted labels, with agreement reported.</figcaption>
+</figure>
+<figure>
+  <img src="fig_umap_shared_marker.png" alt="marker score">
+  <figcaption><span class="fignum">Figure 10.</span> Marker-score coloring on the same shared coordinates.</figcaption>
+</figure>
+
+<h3>2.5 Breast single-cell analyses</h3>
+<figure>
+  <img src="breast_spatial.png" alt="breast spatial">
+  <figcaption><span class="fignum">Figure 11.</span> Breast Xenium cell-level spatial gene expression (measured/predicted/difference).</figcaption>
+</figure>
+<figure>
+  <img src="breast_annot.png" alt="breast annot">
+  <figcaption><span class="fignum">Figure 12.</span> Breast cell-level H&amp;E annotation.</figcaption>
+</figure>
+<figure>
+  <img src="breast_regions.png" alt="breast regions">
+  <figcaption><span class="fignum">Figure 13.</span> Breast cell-level local ROIs (hundreds of cells per window) with legend.</figcaption>
+</figure>
+<figure>
+  <img src="breast_umap.png" alt="breast umap">
+  <figcaption><span class="fignum">Figure 14.</span> Breast cell-level shared-coordinate UMAP.</figcaption>
+</figure>
+
+<h3>2.6 Survival analysis</h3>
+<figure>
+  <img src="fig_km_survival.png" alt="KM survival">
+  <figcaption><span class="fignum">Figure 15.</span> Kaplan–Meier survival curves for MUC5B (exploratory). Survival association is based on TCGA bulk measured RNA, <b>not</b> H&amp;E-prediction validation; the primary analysis is pre-defined continuous log1p(TPM) univariate Cox, with KM as an exploratory figure.</figcaption>
+</figure>
+
+<h3>2.7 CNV and clonal evolution</h3>
+<figure>
+  <img src="fig_cna_heatmap.png" alt="CNV heatmap">
+  <figcaption><span class="fignum">Figure 16.</span> Per-chromosome CNV heatmap inferred from predicted full transcriptome. Four groups are a pre-set hierarchical-clustering count, <b>not validated subclones</b>; CNV signal derives from predicted (not measured) expression.</figcaption>
+</figure>
+<figure>
+  <img src="fig_tsne_umap_cnv.png" alt="CNV tSNE UMAP">
+  <figcaption><span class="fignum">Figure 17.</span> tSNE/UMAP of CNV subgroups.</figcaption>
+</figure>
+
+<h3>2.8 Spatial domains and neighborhood enrichment</h3>
+<figure>
+  <img src="fig_tsne_umap_domain.png" alt="spatial domains">
+  <figcaption><span class="fignum">Figure 18.</span> Projection of spatial-domain clustering (VISTA-style).</figcaption>
+</figure>
+<figure>
+  <img src="fig_nhood_enrichment.png" alt="neighborhood enrichment">
+  <figcaption><span class="fignum">Figure 19.</span> Neighborhood enrichment analysis.</figcaption>
+</figure>
+
+<h2>3. Methods</h2>
+<h3>3.1 Data</h3>
+<p>Breast: 10x Xenium public human breast data (167,780 cells, 541 genes, 20 classes) and HER2ST spot data (Wang 4-fold). Lung adenocarcinoma: Xenium LUAD (41,207 cells, 302 real genes) and TCGA bulk RNA-seq (survival). H&amp;E-to-cell registration uses a homography (M⁻¹); all 167,780/167,780 cells fall within the slide.</p>
+<h3>3.2 Features</h3>
+<p>Per-cell features = UNI 1024-d H&amp;E embedding + DAPI 8-d morphology (concatenated 1032-d). Breast uses a four-scale hierarchy (cell→patch→region→WSI).</p>
+<h3>3.3 Training and evaluation</h3>
+<p>Wang 4-fold (HER2ST spot) and within-slide random split (Xenium). Metrics: spot/single-cell Pearson r, top-SVG/top-HVG PCC, and cell-type accuracy (logistic regression, test set only).</p>
+
+<h2>4. Discussion and limitations</h2>
+<div class="warn"><b>Important note:</b> All results are exploratory internal evaluations. Independent donor-held-out evaluation, nuclear-level registration validation, and same-track independent GHIST/GHIST+ baselines are lacking. Survival association is based on bulk measured RNA (not H&amp;E-prediction validation); CNV/evolution derives from predicted expression. None of these conclusions are clinical conclusions and require external validation.</div>
+<p>CellField matches or approaches published GHIST at both spot and single-cell level and provides more complete downstream analyses. Future work includes donor-isolated re-runs, nuclear-level registration error quantification, and stricter independent validation.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>GHIST (spatial transcriptome inference from histology; breast HER2ST / lung Xenium baseline).</li>
+<li>Hist2Cell (cell-graph message passing).</li>
+<li>Phoenix / STFlow (conditional flow-matching generative head).</li>
+<li>Path2Space / HEST (frozen pathology foundation-model cell embeddings).</li>
+<li>MLLM-HWSI (cell→patch→region→WSI four-scale hierarchy).</li>
+<li>scClassify (R package, cell-type annotation).</li>
+</ol>
+
+<p style="margin-top:40px;font-size:.85em;color:#888;">This page is a preprint draft; only anonymized aggregate results are published. No original slides, identifiable images, server paths, or internal logs are included. All computation runs on authorized servers.</p>
+</div>
 
 </article>
+<script>
+function setLang(l){
+  document.getElementById('zh').style.display = l==='zh' ? 'block' : 'none';
+  document.getElementById('en').style.display = l==='en' ? 'block' : 'none';
+  document.getElementById('btn-zh').className = l==='zh' ? 'active' : '';
+  document.getElementById('btn-en').className = l==='en' ? 'active' : '';
+}
+</script>
 </body>
 </html>
