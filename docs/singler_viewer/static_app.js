@@ -100,7 +100,6 @@
       const x = allCells.x[i], y = allCells.y[i];
       if (x<xmin||x>xmax||y<ymin||y>ymax) continue;
       out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated" });
-      if (out.length >= 7000) break;
     }
     viewCells = out;
   }
