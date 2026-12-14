@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CellField · 5 slices · SingleR cell-type annotation (interactive)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <strong>CellField · SingleR annotation</strong>
+      <span class="muted">5 MRXS slices · H&amp;E + cell types (interactive, pan/zoom)</span>
+    </div>
+    <div class="controls">
+      <label>Slice <select id="sliceSelect"></select></label>
+      <button id="fitBtn" type="button">Fit</button>
+    </div>
+  </header>
+
+  <main class="panes">
+    <section class="pane" id="hePane">
+      <div class="pane-label">H&amp;E</div>
+      <canvas id="heCanvas"></canvas>
+    </section>
+    <section class="pane" id="cellPane">
+      <div class="pane-label">Predicted cells</div>
+      <canvas id="cellCanvas"></canvas>
+    </section>
+    <section class="pane" id="overlayPane">
+      <div class="pane-label">Overlay · H&amp;E + cell types</div>
+      <canvas id="overlayCanvas"></canvas>
+      <div class="legend">
+        <div class="legend-title">Cell types</div>
+        <div class="legend-item"><span class="swatch" style="background:#a855f7"></span>Epithelium</div>
+        <div class="legend-item"><span class="swatch" style="background:#eab308"></span>Fibroblast</div>
+        <div class="legend-item"><span class="swatch" style="background:#f97316"></span>Smooth muscle</div>
+        <div class="legend-item"><span class="swatch" style="background:#06b6d4"></span>Lymphatic EC</div>
+        <div class="legend-item"><span class="swatch" style="background:#84cc16"></span>Submucosal Gland</div>
+        <div class="legend-item"><span class="swatch" style="background:#ef4444"></span>Blood vessels</div>
+        <div class="legend-item"><span class="swatch" style="background:#3b82f6"></span>Lymphoid</div>
+        <div class="legend-item"><span class="swatch" style="background:#22c55e"></span>Myeloid</div>
+        <div class="legend-item"><span class="swatch" style="background:#9ca3af"></span>unannotated</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="status" id="status">Loading…</div>
+  <script src="static_app.js"></script>
+</body>
+</html>
