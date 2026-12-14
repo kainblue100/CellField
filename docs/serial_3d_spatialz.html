@@ -1,31 +1,76 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>CellField Serial 3D — SpatialZ 线</title>
-<style>body{margin:0;background:#0e1420;color:#e8eefc;font-family:Arial}
-h2{padding:10px 14px 0;border-left:3px solid #4f8cff}
-.note{color:#9fb0cc;font-size:13px;padding:4px 16px}
-.row{padding:8px 14px;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start}
-img{max-width:94vw;border-radius:6px;border:1px solid #2a3a5c;height:auto}
-.th{height:110px!important;margin:2px}
-</style></head><body>
-<h1 style="padding:12px 14px 0">Serial 3D — SpatialZ 线（逐步）</h1>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CellField · H&E 与预测细胞注释 side-by-side</title>
+<style>
+  :root{--bg:#0e1420;--panel:#161e2e;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 20px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  .note{color:var(--muted);font-size:.9rem;margin:0 0 20px}
+  .bar{display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+  select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:1rem}
+  button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:.95rem}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .panel h3{margin:0 0 8px;font-size:.95rem;color:var(--accent)}
+  .panel img{width:100%;border-radius:6px;border:1px solid var(--line)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:.8rem}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .warn{background:#2a2113;border:1px solid #6b4d1a;border-radius:8px;padding:10px 14px;font-size:.85rem;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>CellField · H&amp;E 原图 vs 预测细胞注释（side-by-side）</h1>
+<p class="note">17 张连续切片 · CellField H&amp;E-only 推理（颜色法核分割 → UNI → GraphSAGE → 302 基因 → k-means 表达簇）</p>
 
-<h2>第 1 步：17 张 H&E 切片（初始数据）</h2>
-<div class="note">暗背景 + 洋红/紫染色（非标准蓝粉 H&E）</div>
-<div class="row">
-<img class="th" src="diag/slice_1.png"><img class="th" src="diag/slice_21.png"><img class="th" src="diag/slice_41.png"><img class="th" src="diag/slice_61.png"><img class="th" src="diag/slice_71.png"><img class="th" src="diag/slice_81.png"><img class="th" src="diag/slice_101.png"><img class="th" src="diag/slice_121.png"><img class="th" src="diag/slice_141.png"><img class="th" src="diag/slice_161.png"><img class="th" src="diag/slice_181.png"><img class="th" src="diag/slice_201.png"><img class="th" src="diag/slice_211.png"><img class="th" src="diag/slice_221.png"><img class="th" src="diag/slice_241.png"><img class="th" src="diag/slice_261.png"><img class="th" src="diag/slice_281.png">
+<div class="bar">
+  <label>切片：</label>
+  <select id="sid"></select>
+  <button onclick="prev()">‹ 上一张</button>
+  <button onclick="next()">下一张 ›</button>
 </div>
 
-<h2>第 1b 步：17 片在连续切片中的位置</h2>
-<div class="note">编号 1..281，间距不均匀（编号≠物理层距）</div>
-<img src="diag/position_diagram.png">
-
-<h2>第 2 步：GHIST + CellField 预测的空间转录组（全部 17 片，MUC5B）</h2>
-<div class="note">每行三列：H&E 原图 · GHIST 预测 MUC5B · CellField 预测 MUC5B（16/64 细胞网格）</div>
-<img src="spatialz_predictions.png">
-
-<h2>第 3 步：SpatialZ 组装 3D 效果</h2>
-<div class="note">SpatialZ 对 17 片预测 ST 插值 → 密集 3D 图谱（528 细胞）；z=占位间距</div>
-<div class="row">
-<img src="spatialz_hero.png" style="max-width:60vh"><img src="spatialz_turntable.gif" style="max-width:60vh">
+<div class="grid">
+  <div class="panel">
+    <h3>H&amp;E 原图</h3>
+    <img id="he" alt="H&E">
+  </div>
+  <div class="panel">
+    <h3>预测细胞注释</h3>
+    <img id="ann" alt="annotation">
+  </div>
 </div>
-</body></html>
+
+<div class="legend" id="legend"></div>
+
+<div class="warn">
+<b>诚实声明：</b>右侧彩色点是 CellField 预测的 302 基因表达经 <b>k-means 聚类（8 簇）</b>得到的<b>表达簇</b>，<b>不是验证的细胞类型</b>。MRXS 切片无实测细胞类型，此注释仅用于展示预测的空间结构。
+</div>
+</div>
+
+<script>
+const SECTIONS = [1,21,41,61,71,81,101,121,141,161,181,201,211,221,241,261,281];
+const COLORS = ["#4f8cff","#34d399","#f59e0b","#ec4899","#a855f7","#ef4444","#14b8a6","#f97316"];
+let i = 0;
+const sel = document.getElementById('sid');
+SECTIONS.forEach((s,idx)=>{ const o=document.createElement('option'); o.value=idx; o.textContent=s; sel.appendChild(o); });
+sel.onchange = ()=>{ i = +sel.value; show(); };
+
+function show(){
+  const s = SECTIONS[i];
+  document.getElementById('he').src = `sbs/he_${s}.png`;
+  document.getElementById('ann').src = `sbs/ann_${s}.png`;
+  sel.value = i;
+  document.getElementById('legend').innerHTML = COLORS.map((c,k)=>`<span><span class="dot" style="background:${c}"></span>簇 ${k}</span>`).join('');
+}
+function prev(){ i=(i-1+SECTIONS.length)%SECTIONS.length; show(); }
+function next(){ i=(i+1)%SECTIONS.length; show(); }
+show();
+</script>
+</body>
+</html>
