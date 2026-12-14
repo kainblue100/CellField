@@ -3,74 +3,109 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CellField · H&E 与预测细胞注释 side-by-side</title>
+<title>CellField · H&E + 预测细胞注释（可缩放）</title>
 <style>
   :root{--bg:#0e1420;--panel:#161e2e;--line:#2a3a5c;--txt:#e8eefc;--muted:#9fb0cc;--accent:#4f8cff}
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.6}
-  .wrap{max-width:1280px;margin:0 auto;padding:32px 20px}
-  h1{font-size:1.5rem;margin:0 0 6px}
-  .note{color:var(--muted);font-size:.9rem;margin:0 0 20px}
-  .bar{display:flex;align-items:center;gap:10px;margin:14px 0;flex-wrap:wrap}
-  select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:1rem}
-  button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:.95rem}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-  .panel h3{margin:0 0 8px;font-size:.95rem;color:var(--accent)}
-  .panel img{width:100%;border-radius:6px;border:1px solid var(--line)}
-  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font-size:.8rem}
-  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:middle}
-  .warn{background:#2a2113;border:1px solid #6b4d1a;border-radius:8px;padding:10px 14px;font-size:.85rem;margin-top:16px}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt)}
+  .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  h1{font-size:1.1rem;margin:0}
+  select,button{background:#1c2740;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:.95rem;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .legend{display:flex;gap:10px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:.8rem;flex-wrap:wrap}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  #cv{display:block;cursor:grab;background:#000}
+  #cv:active{cursor:grabbing}
+  .hint{padding:8px 16px;color:var(--muted);font-size:.85rem}
+  .warn{background:#2a2113;border-top:1px solid #6b4d1a;padding:10px 16px;font-size:.85rem}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1>CellField · H&amp;E 原图 vs 预测细胞注释（side-by-side）</h1>
-<p class="note">17 张连续切片 · CellField H&amp;E-only 推理（颜色法核分割 → UNI → GraphSAGE → 302 基因 → k-means 表达簇）</p>
-
 <div class="bar">
-  <label>切片：</label>
+  <h1>CellField · H&amp;E 原图 + 预测细胞注释</h1>
+  <label style="margin-left:auto">切片：</label>
   <select id="sid"></select>
-  <button onclick="prev()">‹ 上一张</button>
-  <button onclick="next()">下一张 ›</button>
+  <button onclick="prev()">‹</button>
+  <button onclick="next()">›</button>
+  <button onclick="toggleAnn()">注释开/关</button>
+  <button onclick="reset()">适应窗口</button>
 </div>
-
-<div class="grid">
-  <div class="panel">
-    <h3>H&amp;E 原图</h3>
-    <img id="he" alt="H&E">
-  </div>
-  <div class="panel">
-    <h3>预测细胞注释</h3>
-    <img id="ann" alt="annotation">
-  </div>
-</div>
-
 <div class="legend" id="legend"></div>
-
-<div class="warn">
-<b>诚实声明：</b>右侧彩色点是 CellField 预测的 302 基因表达经 <b>k-means 聚类（8 簇）</b>得到的<b>表达簇</b>，<b>不是验证的细胞类型</b>。MRXS 切片无实测细胞类型，此注释仅用于展示预测的空间结构。
-</div>
-</div>
+<canvas id="cv"></canvas>
+<div class="hint">滚轮缩放 · 拖拽平移 · 彩色点为 CellField 预测 302 基因表达经 k-means 聚类（8 簇，非验证细胞类型）</div>
+<div class="warn">诚实声明：右侧注释 = 先预测基因表达（302 基因）→ 再 k-means 聚类，非实测细胞类型；MRXS 切片无独立实测表达。</div>
 
 <script>
 const SECTIONS = [1,21,41,61,71,81,101,121,141,161,181,201,211,221,241,261,281];
-const COLORS = ["#4f8cff","#34d399","#f59e0b","#ec4899","#a855f7","#ef4444","#14b8a6","#f97316"];
-let i = 0;
+const COLORS = [[79,140,255],[52,211,153],[245,158,11],[236,72,153],[168,85,247],[239,68,68],[20,184,166],[249,115,22]];
+let i = 0, scale = 1, ox = 0, oy = 0, showAnn = true;
+let img = new Image(), dots = null, imgW = 0, imgH = 0;
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
 const sel = document.getElementById('sid');
 SECTIONS.forEach((s,idx)=>{ const o=document.createElement('option'); o.value=idx; o.textContent=s; sel.appendChild(o); });
-sel.onchange = ()=>{ i = +sel.value; show(); };
+sel.onchange = ()=>{ i=+sel.value; load(); };
 
-function show(){
-  const s = SECTIONS[i];
-  document.getElementById('he').src = `sbs/he_${s}.png`;
-  document.getElementById('ann').src = `sbs/ann_${s}.png`;
-  sel.value = i;
-  document.getElementById('legend').innerHTML = COLORS.map((c,k)=>`<span><span class="dot" style="background:${c}"></span>簇 ${k}</span>`).join('');
+function legend(){
+  document.getElementById('legend').innerHTML = COLORS.map((c,k)=>`<span><span class="dot" style="background:rgb(${c})"></span>簇${k}</span>`).join('');
 }
-function prev(){ i=(i-1+SECTIONS.length)%SECTIONS.length; show(); }
-function next(){ i=(i+1)%SECTIONS.length; show(); }
-show();
+function resize(){
+  cv.width = window.innerWidth;
+  cv.height = window.innerHeight - 130;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+function load(){
+  const s = SECTIONS[i];
+  img = new Image();
+  img.onload = ()=>{ imgW = img.width; imgH = img.height; fit(); loadDots(); };
+  img.src = `sbs/he_full_${s}.png`;
+  fetch(`sbs/dots_${s}.json`).then(r=>r.json()).then(d=>{
+    dots = d; if(img.complete){ fit(); draw(); }
+  });
+}
+function loadDots(){ if(dots) draw(); }
+function fit(){
+  if(!imgW) return;
+  scale = Math.min(cv.width/imgW, cv.height/imgH);
+  ox = (cv.width - imgW*scale)/2;
+  oy = (cv.height - imgH*scale)/2;
+  draw();
+}
+function draw(){
+  ctx.fillStyle = "#000"; ctx.fillRect(0,0,cv.width,cv.height);
+  if(!img.complete) return;
+  ctx.drawImage(img, ox, oy, imgW*scale, imgH*scale);
+  if(showAnn && dots){
+    const n = dots.x.length;
+    for(let k=0;k<n;k++){
+      ctx.fillStyle = `rgb(${COLORS[dots.c[k]][0]},${COLORS[dots.c[k]][1]},${COLORS[dots.c[k]][2]})`;
+      const px = ox + dots.x[k]*scale, py = oy + dots.y[k]*scale;
+      ctx.fillRect(px, py, Math.max(1,scale), Math.max(1,scale));
+    }
+  }
+}
+cv.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const mx = e.clientX - cv.getBoundingClientRect().left;
+  const my = e.clientY - cv.getBoundingClientRect().top;
+  const factor = e.deltaY < 0 ? 1.2 : 1/1.2;
+  const ns = Math.min(30, Math.max(0.02, scale*factor));
+  ox = mx - (mx - ox) * (ns/scale);
+  oy = my - (my - oy) * (ns/scale);
+  scale = ns; draw();
+}, {passive:false});
+let dragging = false, dx=0, dy=0;
+cv.addEventListener('mousedown', e=>{ dragging=true; dx=e.clientX-ox; dy=e.clientY-oy; });
+window.addEventListener('mouseup', ()=>{ dragging=false; });
+window.addEventListener('mousemove', e=>{ if(dragging){ ox=e.clientX-dx; oy=e.clientY-dy; draw(); } });
+function prev(){ i=(i-1+SECTIONS.length)%SECTIONS.length; sel.value=i; load(); }
+function next(){ i=(i+1)%SECTIONS.length; sel.value=i; load(); }
+function toggleAnn(){ showAnn=!showAnn; draw(); }
+function reset(){ fit(); }
+
+legend(); resize(); load();
 </script>
 </body>
 </html>
