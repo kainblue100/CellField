@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CellField · 单切片细胞注释审计</title>
+<style>
+  :root{color-scheme:dark;--bg:#0e1420;--panel:#161e2e;--line:#354565;--text:#e8eefc;--muted:#aabbd6;--link:#9bbfff;--warn:#fde68a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+  main{max-width:980px;margin:auto;padding:36px 22px 52px}
+  a{color:var(--link);text-underline-offset:.2em}
+  h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2;margin:.4em 0}
+  h2{margin:1.7em 0 .45em}
+  h3{margin:.8em 0 .25em;font-size:1.05rem}
+  p{margin:.55em 0}
+  .muted,caption,footer{color:var(--muted)}
+  .notice,.card{padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .notice{border-left:4px solid var(--warn);margin:1.2em 0}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  caption{text-align:left;padding:.3em 0 .5em}
+  th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  td:last-child, thead th:last-child{white-space:nowrap;text-align:right}
+  li{margin:.6em 0}
+  footer{margin-top:2em;padding-top:1em;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="页面导航"><a href="comparison.html">← 结果对比页</a> · <a href="index.html">CellField 首页</a></nav>
+  <header>
+    <p class="muted">探索性结果 · 单张切片的一个区域</p>
+    <h1>CellField 细胞注释审计</h1>
+    <p>在同一块 H&amp;E 区域，比较两条路线：CellField 先预测表达，再用 HLCA 参考做分型；CellViT HIPT / PanNuke 直接从形态预测核位置及粗类。先检查核的位置，再比较配对核的类型。</p>
+  </header>
+  <aside class="notice"><strong>结论：</strong>旧 HLCA 参考存在表达与标签行错配。修复后，参考库留出评估明显改善，但这张切片的表达分型仍严重依赖分类方法。不能靠放宽阈值补齐灰点，也不能拿形态预测替代分子真值。</aside>
+
+  <section aria-labelledby="reference">
+    <h2 id="reference">1. 参考库的错误已在试验中修正</h2>
+    <p>旧导出用筛选后的位置去索引未筛选的表达矩阵，<strong>6,389 / 6,400</strong> 行指向错误的原始细胞。按源细胞索引重新取表达后，用同一套分类方法和同一供体划分重评：八类平衡准确率从 <strong>11.8% 提升到 94.2%</strong>（26 名留出供体、1,356 个参考细胞）。<strong>这是实测 HLCA 参考数据的结果，不是切片的注释准确率。</strong></p>
+  </section>
+
+  <section aria-labelledby="detection">
+    <h2 id="detection">2. 检出核与匹配核是两件事</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>同一区域，按质心互为最近邻且距离不超过 3 µm 配对</caption>
+        <thead><tr><th scope="col">项目</th><th scope="col">核数</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">CellField 检出</th><td>7,493</td></tr>
+          <tr><th scope="row">CellViT 检出</th><td>5,703</td></tr>
+          <tr><th scope="row">两边配对</th><td>4,604</td></tr>
+          <tr><th scope="row">仅 CellField、未配对</th><td>2,889</td></tr>
+          <tr><th scope="row">仅 CellViT、未配对</th><td>1,099</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">配对质心距离中位数为 0.89 µm。未配对可能来自漏检、重复或分裂检测、位置偏移；不是实测漏检数。</p>
+  </section>
+
+  <section aria-labelledby="annotation">
+    <h2 id="annotation">3. 有候选标签，不代表分型稳定</h2>
+    <div class="card">
+      <p>用对齐后的 HLCA 参考和同一批 7,493 个核的 CellField 预测表达，逻辑回归把 <strong>7,463 个</strong>的首选标签判作平滑肌；逐细胞 Spearman 参考打分则把 <strong>7,493 个</strong>全部判作上皮。两种方法只在 <strong>30 个</strong>核上给出相同的首选标签。</p>
+      <p>统一到上皮样、炎症样、结缔组织样三类后，逻辑回归与 CellViT 在可比较的配对核中一致 <strong>1,819 / 4,524（40.2%）</strong>。其余配对核未纳入此分母；例如两套标签不能直接对应的类别。这个数值衡量一致性，不是准确率。没有同片分子标签或独立病理复核，不能判断谁更准。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="recommendations">
+    <h2 id="recommendations">给执行端（command code）的修改意见</h2>
+    <ol>
+      <li><strong>先修参考导出，不要重调旧阈值。</strong>用原始细胞 ID 将表达、标签和供体一对一关联，不用筛选后的行号索引原矩阵。加入一个过滤发生在所选细胞之前的回归样例，并校验重复 ID、丢失 ID、基因顺序和供体划分。引用旧参考版本的注释标记为历史结果，不静默覆盖。</li>
+      <li><strong>先复现单区域，再决定是否扩跑。</strong>固定 H&amp;E 区域、核 ID、预测矩阵、基因顺序、权重与参数；记录输入及输出校验和。单个核换批或改变排序后得分应不变。分别输出检核数、配对数、粗类一致率和拒判率，不用上色率代替准确率。</li>
+      <li><strong>查看器分层显示，不用形态结果补写表达标签。</strong>分开显示检核状态、表达候选和形态候选，明确标记「检出但类型不确定」与「该方法未检出」。两路线冲突先保留，形态炎症样不细分为 T 细胞或巨噬细胞。优先盲审未配对核和冲突核；需要报告准确率时，另用同片测量或独立病理参考。</li>
+    </ol>
+  </section>
+
+  <footer>
+    <p>仅公开匿名汇总，不含切片图像、逐核坐标或个体标识。模型：<a href="https://zenodo.org/records/15094831">CellViT 官方权重</a>；参考：<a href="https://cellxgene.cziscience.com/collections/6f6d381a-7701-4781-935c-db10d30de293">HLCA（CELLxGENE）</a>。</p>
+  </footer>
+</main>
+</body>
+</html>
