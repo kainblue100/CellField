@@ -219,7 +219,7 @@
       let html = '<table class="gene-table"><tr><th>gene</th>';
       for (const ct of s.cell_types) html += `<th>${ct}</th>`;
       html += "</tr>";
-      for (const g of s.genes) {
+      for (const g of s.names) {
         html += `<tr><td class="gene-name">${g}</td>`;
         for (const ct of s.cell_types) {
           const v = s.mean_expression[g] ? s.mean_expression[g][ct] : null;
@@ -239,7 +239,7 @@
       let html = '<table class="gene-table"><tr><th>protein</th>';
       for (const ct of s.cell_types) html += `<th>${ct}</th>`;
       html += "</tr>";
-      for (const g of s.markers) {
+      for (const g of s.names) {
         html += `<tr><td class="gene-name">${g}</td>`;
         for (const ct of s.cell_types) {
           const v = s.mean_expression[g] ? s.mean_expression[g][ct] : null;
