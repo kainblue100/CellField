@@ -14,6 +14,15 @@
     </div>
     <div class="controls">
       <label>Slice <select id="sliceSelect"></select></label>
+      <label>Color
+        <select id="colorMode">
+          <option value="cluster">Cell types</option>
+          <option value="gene">Gene expression</option>
+          <option value="protein">Protein expression</option>
+        </select>
+      </label>
+      <label>Gene <select id="geneSelect"></select></label>
+      <label>Protein <select id="proteinSelect"></select></label>
       <button id="fitBtn" type="button">Fit</button>
       <button id="toggleAnalysis" type="button">Analysis ▸</button>
     </div>
@@ -31,6 +40,7 @@
     <section class="pane" id="overlayPane">
       <div class="pane-label">Overlay · H&amp;E + cell types</div>
       <canvas id="overlayCanvas"></canvas>
+      <img id="heatmapImg" alt="expression heatmap" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#0d0f14;" />
       <div class="legend">
         <div class="legend-title">Cell types (LuCA)</div>
         <div class="legend-item"><span class="swatch" style="background:#dc2626"></span>Malignant cell</div>

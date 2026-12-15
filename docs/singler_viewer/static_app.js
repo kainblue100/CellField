@@ -14,6 +14,10 @@
   const statusEl = document.getElementById("status");
   const sliceSelect = document.getElementById("sliceSelect");
   const fitBtn = document.getElementById("fitBtn");
+  const colorMode = document.getElementById("colorMode");
+  const geneSelect = document.getElementById("geneSelect");
+  const proteinSelect = document.getElementById("proteinSelect");
+  const heatmapImg = document.getElementById("heatmapImg");
 
   let meta = null;
   let allCells = null;   // {x:Float32Array, y:Float32Array, r:Float32Array, code:Int32Array, conf:Float32Array}
@@ -253,8 +257,30 @@
   }
   SECTIONS.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; sliceSelect.appendChild(o); });
   sliceSelect.value = SID;
-  sliceSelect.onchange = ()=>loadSlice(+sliceSelect.value);
+  sliceSelect.onchange = ()=>{ heatmapImg.style.display = "none"; loadSlice(+sliceSelect.value); };
   fitBtn.onclick = fit;
+  function updateHeatmap() {
+    const mode = colorMode.value;
+    if (mode === "cluster") { heatmapImg.style.display = "none"; overlayCanvas.style.display = "block"; queueRedraw(); return; }
+    const sel = mode === "gene" ? geneSelect : proteinSelect;
+    const name = sel.value;
+    if (!name) { heatmapImg.style.display = "none"; return; }
+    const kind = mode === "gene" ? "gene" : "protein";
+    heatmapImg.src = `heatmaps/${kind}/${SID}/${encodeURIComponent(name)}.jpg`;
+    heatmapImg.style.display = "block";
+    queueRedraw();
+  }
+  colorMode.onchange = ()=>{ if (colorMode.value === "gene") geneSelect.style.display = ""; else if (colorMode.value === "protein") proteinSelect.style.display = ""; updateHeatmap(); };
+  geneSelect.onchange = ()=>{ if (colorMode.value !== "gene") colorMode.value = "gene"; updateHeatmap(); };
+  proteinSelect.onchange = ()=>{ if (colorMode.value !== "protein") colorMode.value = "protein"; updateHeatmap(); };
+  (async ()=>{
+    try {
+      const gm = await (await fetch("data/genes_list.json")).json();
+      for (const g of gm) { const o = document.createElement("option"); o.value = g; o.textContent = g; geneSelect.appendChild(o); }
+      const pm = await (await fetch("data/proteins_list.json")).json();
+      for (const p of pm) { const o = document.createElement("option"); o.value = p; o.textContent = p; proteinSelect.appendChild(o); }
+    } catch (e) {}
+  })();
   const geneSection = document.getElementById("genes");
   const proteinSection = document.getElementById("proteins");
   geneSection.style.display = "none";
