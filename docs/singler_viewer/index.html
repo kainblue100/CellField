@@ -55,6 +55,18 @@
     <div id="cellInfo" class="cell-info">Click a cell to see its type &amp; confidence.</div>
   </aside>
 
+  <section class="gene-section" id="genes">
+    <h2>Key gene expression · UMAP &amp; heatmap</h2>
+    <div class="gene-plots">
+      <figure><img src="gen_plots/umap.png" alt="UMAP" /><figcaption>UMAP · cells colored by LuCA cell type</figcaption></figure>
+      <figure><img src="gen_plots/heatmap.png" alt="Heatmap" /><figcaption>Mean predicted expression · key genes × cell types</figcaption></figure>
+    </div>
+    <div class="gene-table-wrap">
+      <h3>Key gene statistics (mean predicted expression per cell type)</h3>
+      <div id="geneStats" class="muted">Loading…</div>
+    </div>
+  </section>
+
   <div class="status" id="status">Loading…</div>
   <script src="static_app.js"></script>
 </body>

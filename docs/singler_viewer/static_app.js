@@ -211,6 +211,26 @@
       <div class="stats-summary">total <b>${n}</b> · annotated <b>${na}</b> (${n?(na/n*100).toFixed(1):0}%) · unannotated <b>${nu}</b> (${n?(nu/n*100).toFixed(1):0}%) · conf ≥ ${th}</div>
       <table class="stats-table">${rows}</table>`;
   }
+  async function loadGeneStats() {
+    const el = document.getElementById("geneStats");
+    if (!el) return;
+    try {
+      const s = await (await fetch("gen_plots/gene_stats.json")).json();
+      let html = '<table class="gene-table"><tr><th>gene</th>';
+      for (const ct of s.cell_types) html += `<th>${ct}</th>`;
+      html += "</tr>";
+      for (const g of s.genes) {
+        html += `<tr><td class="gene-name">${g}</td>`;
+        for (const ct of s.cell_types) {
+          const v = s.mean_expression[g] ? s.mean_expression[g][ct] : null;
+          html += `<td class="num">${v == null ? "—" : v.toFixed(2)}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</table>";
+      el.innerHTML = html;
+    } catch (e) { el.textContent = "failed to load gene statistics"; }
+  }
   SECTIONS.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; sliceSelect.appendChild(o); });
   sliceSelect.value = SID;
   sliceSelect.onchange = ()=>loadSlice(+sliceSelect.value);
@@ -219,4 +239,5 @@
   bindPanZoom(heCanvas); bindPanZoom(cellCanvas); bindPanZoom(overlayCanvas);
   resize();
   loadSlice(SID).catch(e=>setStatus(String(e)));
+  loadGeneStats();
 })();
