@@ -3,7 +3,7 @@
   let HE_W = 9852, HE_H = 23711;
   let SID = 1;
   const SECTIONS = [1,21,41,61,71,81,101,121,141,161,181,201,211,221,241,261,281];
-  const CT_COLORS = {"Epithelium": "#a855f7", "Fibroblast": "#eab308", "Smooth muscle": "#f97316", "Lymphatic EC": "#06b6d4", "Submucosal Gland": "#84cc16", "Blood vessels": "#ef4444", "Lymphoid": "#3b82f6", "Myeloid": "#22c55e", "unannotated": "#9ca3af"};
+  const CT_COLORS = {"T cell":"#22c55e","Macrophage/Monocyte":"#f97316","Epithelial cell":"#a855f7","B cell":"#3b82f6","NK cell":"#06b6d4","Endothelial cell":"#ef4444","Plasma cell":"#ec4899","cDC":"#84cc16","Stromal":"#eab308","Mast cell":"#f59e0b","Neutrophils":"#64748b","pDC":"#14b8a6","unannotated":"#9ca3af"};
 
   const heCanvas = document.getElementById("heCanvas");
   const cellCanvas = document.getElementById("cellCanvas");
