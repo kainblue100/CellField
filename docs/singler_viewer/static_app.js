@@ -99,7 +99,7 @@
     for (let i=0;i<n;i++) {
       const x = allCells.x[i], y = allCells.y[i];
       if (x<xmin||x>xmax||y<ymin||y>ymax) continue;
-      out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated" });
+      out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated", conf: allCells.conf[i] || 0 });
     }
     viewCells = out;
   }
@@ -156,7 +156,7 @@
     }, {passive:false});
     canvas.addEventListener("pointerdown", (e)=>{ canvas.setPointerCapture(e.pointerId); canvas.classList.add("dragging"); drag={x:e.clientX,y:e.clientY,camX:cam.x,camY:cam.y}; });
     canvas.addEventListener("pointermove", (e)=>{ if(!drag)return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; cam.x=drag.camX-dx/cam.scale; cam.y=drag.camY-dy/cam.scale; queueRedraw(); });
-    canvas.addEventListener("pointerup", ()=>{ canvas.classList.remove("dragging"); drag=null; });
+    canvas.addEventListener("pointerup", (e)=>{ canvas.classList.remove("dragging"); const wd=drag; drag=null; if(wd&&wd.moved)return; const rect=canvas.getBoundingClientRect(); pickCell(e.clientX-rect.left, e.clientY-rect.top, canvas); });
   }
   async function loadSlice(sid) {
     SID = sid;
@@ -171,9 +171,45 @@
     allCells = {
       x: Float32Array.from(c.x), y: Float32Array.from(c.y),
       r: Float32Array.from(c.r), code: Int32Array.from(c.code),
+      conf: Float32Array.from(c.conf || []),
     };
+    renderStats();
     cam.x = HE_W/2; cam.y = HE_H/2;
     fit();
+  }
+  function pickCell(sx, sy, canvas) {
+    const world = screenToWorld(sx, sy, canvas);
+    let best=null, bestD=Infinity;
+    for (const c of viewCells) {
+      const d = (c.x-world.x)**2 + (c.y-world.y)**2;
+      const lim = (c.r*2)**2;
+      if (d<lim && d<bestD){ bestD=d; best=c; }
+    }
+    const el = document.getElementById("cellInfo");
+    if (!el) return;
+    if (!best) { el.innerHTML = "Click a cell to see its type &amp; confidence."; return; }
+    const conf = best.conf.toFixed(3);
+    const th = meta.confidence_threshold ?? 0.08;
+    const status = best.label === "unannotated" ? `unannotated (conf ${conf} &lt; ${th})` : `${best.label} (conf ${conf} ≥ ${th})`;
+    el.innerHTML = `<b style="color:${clusterColor(best.label)}">${best.label}</b> · confidence <b>${conf}</b> · ${status}`;
+  }
+  function renderStats() {
+    const el = document.getElementById("stats");
+    if (!el || !meta) return;
+    const ct = meta.cell_type_counts || {};
+    const labels = meta.cluster_labels || [];
+    const n = meta.n_cells || 0;
+    const na = meta.n_annotated ?? 0, nu = meta.n_unannotated ?? 0;
+    const th = meta.confidence_threshold ?? 0.08;
+    let rows = "";
+    for (const l of labels) {
+      if (ct[l] == null) continue;
+      const pct = n ? (ct[l]/n*100).toFixed(1) : "0";
+      rows += `<tr><td><span class="swatch" style="background:${clusterColor(l)}"></span>${l}</td><td class="num">${ct[l]}</td><td class="num">${pct}%</td></tr>`;
+    }
+    el.innerHTML = `<div class="stats-title">Slice ${SID} · cell-type statistics</div>
+      <div class="stats-summary">total <b>${n}</b> · annotated <b>${na}</b> (${n?(na/n*100).toFixed(1):0}%) · unannotated <b>${nu}</b> (${n?(nu/n*100).toFixed(1):0}%) · conf ≥ ${th}</div>
+      <table class="stats-table">${rows}</table>`;
   }
   SECTIONS.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; sliceSelect.appendChild(o); });
   sliceSelect.value = SID;

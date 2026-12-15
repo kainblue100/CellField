@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CellField · 5 slices · SingleR cell-type annotation (interactive)</title>
+  <title>CellField · 17 slices · SingleR cell-type annotation (interactive)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="bar">
     <div class="brand">
       <strong>CellField · SingleR annotation</strong>
-      <span class="muted">5 MRXS slices · H&amp;E + cell types (interactive, pan/zoom)</span>
+      <span class="muted">17 MRXS slices · H&amp;E + cell types (interactive, pan/zoom)</span>
     </div>
     <div class="controls">
       <label>Slice <select id="sliceSelect"></select></label>
@@ -44,6 +44,11 @@
       </div>
     </section>
   </main>
+
+  <aside class="stats-sidebar">
+    <div id="stats"></div>
+    <div id="cellInfo" class="cell-info">Click a cell to see its type &amp; confidence.</div>
+  </aside>
 
   <div class="status" id="status">Loading…</div>
   <script src="static_app.js"></script>
