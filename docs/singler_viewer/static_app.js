@@ -231,6 +231,26 @@
       el.innerHTML = html;
     } catch (e) { el.textContent = "failed to load gene statistics"; }
   }
+  async function loadProteinStats() {
+    const el = document.getElementById("proteinStats");
+    if (!el) return;
+    try {
+      const s = await (await fetch("protein_plots/protein_stats.json")).json();
+      let html = '<table class="gene-table"><tr><th>protein</th>';
+      for (const ct of s.cell_types) html += `<th>${ct}</th>`;
+      html += "</tr>";
+      for (const g of s.markers) {
+        html += `<tr><td class="gene-name">${g}</td>`;
+        for (const ct of s.cell_types) {
+          const v = s.mean_expression[g] ? s.mean_expression[g][ct] : null;
+          html += `<td class="num">${v == null ? "—" : v.toFixed(2)}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</table>";
+      el.innerHTML = html;
+    } catch (e) { el.textContent = "failed to load protein statistics"; }
+  }
   SECTIONS.forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s; sliceSelect.appendChild(o); });
   sliceSelect.value = SID;
   sliceSelect.onchange = ()=>loadSlice(+sliceSelect.value);
@@ -240,4 +260,5 @@
   resize();
   loadSlice(SID).catch(e=>setStatus(String(e)));
   loadGeneStats();
+  loadProteinStats();
 })();
