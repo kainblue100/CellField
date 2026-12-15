@@ -14,14 +14,9 @@
   const statusEl = document.getElementById("status");
   const sliceSelect = document.getElementById("sliceSelect");
   const fitBtn = document.getElementById("fitBtn");
-  const colorMode = document.getElementById("colorMode");
-  const geneSelect = document.getElementById("geneSelect");
-  const proteinSelect = document.getElementById("proteinSelect");
 
   let meta = null;
   let allCells = null;   // {x:Float32Array, y:Float32Array, r:Float32Array, code:Int32Array, conf:Float32Array}
-  let geneVals = null;   // {genes:[], values:[[...]]}
-  let proteinVals = null; // {markers:[], values:[[...]]}
   let viewCells = [];    // filtered [{x,y,r,label,color}]
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
@@ -30,13 +25,6 @@
   let redrawQueued = false;
 
   function clusterColor(label){ return CT_COLORS[label] || "#9ca3af"; }
-  function valueColor(t) {
-    const u = Math.max(0, Math.min(1, t));
-    // blue -> cyan -> yellow -> red (sequential, no negative)
-    if (u < 0.33) { const k = u/0.33; return `rgb(${Math.round(40+40*k)},${Math.round(80+140*k)},${Math.round(200+55*k)})`; }
-    if (u < 0.66) { const k = (u-0.33)/0.33; return `rgb(${Math.round(80+175*k)},${Math.round(220+35*k)},${Math.round(255-180*k)})`; }
-    const k = (u-0.66)/0.34; return `rgb(${Math.round(255)},${Math.round(255-140*k)},${Math.round(75-75*k)})`;
-  }
   function setStatus(m){ statusEl.textContent = m; }
 
   function resize() {
@@ -108,13 +96,10 @@
     const labels = meta.cluster_labels;
     const out = [];
     const n = allCells.x.length;
-    const gi = geneSelect.selectedIndex, pi = proteinSelect.selectedIndex;
     for (let i=0;i<n;i++) {
       const x = allCells.x[i], y = allCells.y[i];
       if (x<xmin||x>xmax||y<ymin||y>ymax) continue;
-      const gval = geneVals && geneVals.values[i] ? geneVals.values[i][gi] : null;
-      const pval = proteinVals && proteinVals.values[i] ? proteinVals.values[i][pi] : null;
-      out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated", conf: allCells.conf[i] || 0, gval, pval });
+      out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated", conf: allCells.conf[i] || 0 });
     }
     viewCells = out;
   }
@@ -125,11 +110,8 @@
   function drawCellDots(ctx, canvas, alpha) {
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const mode = colorMode.value;
     for (const c of viewCells) {
-      ctx.fillStyle = mode === "gene" && c.gval != null ? valueColor(c.gval)
-                    : mode === "protein" && c.pval != null ? valueColor(c.pval)
-                    : clusterColor(c.label);
+      ctx.fillStyle = clusterColor(c.label);
       ctx.strokeStyle = "rgba(220,230,255,0.35)";
       const p = shapeToScreen(c.x, c.y, canvas);
       const p2 = shapeToScreen(c.x + c.r, c.y, canvas);
@@ -180,15 +162,12 @@
     SID = sid;
     heTiles.clear(); inflight.clear();
     setStatus("loading…");
-    const [m, c, g, p] = await Promise.all([
+    const [m, c] = await Promise.all([
       fetch(`data/meta_${SID}.json`).then(r=>r.json()),
       fetch(`data/cells_${SID}.json`).then(r=>r.json()),
-      fetch(`data/gene_${SID}.json`).then(r=>r.json()).catch(()=>null),
-      fetch(`data/protein_${SID}.json`).then(r=>r.json()).catch(()=>null),
     ]);
     meta = m;
     HE_W = m.width; HE_H = m.height;
-    geneVals = g; proteinVals = p;
     allCells = {
       x: Float32Array.from(c.x), y: Float32Array.from(c.y),
       r: Float32Array.from(c.r), code: Int32Array.from(c.code),
@@ -276,9 +255,6 @@
   sliceSelect.value = SID;
   sliceSelect.onchange = ()=>loadSlice(+sliceSelect.value);
   fitBtn.onclick = fit;
-  colorMode.onchange = ()=>queueRedraw();
-  geneSelect.onchange = ()=>{ if (colorMode.value !== "gene") colorMode.value = "gene"; queueRedraw(); };
-  proteinSelect.onchange = ()=>{ if (colorMode.value !== "protein") colorMode.value = "protein"; queueRedraw(); };
   const geneSection = document.getElementById("genes");
   const proteinSection = document.getElementById("proteins");
   geneSection.style.display = "none";
@@ -290,14 +266,6 @@
     document.getElementById("toggleAnalysis").textContent = vis ? "Analysis ▾" : "Analysis ▸";
     resize();
   };
-  (async ()=>{
-    try {
-      const gm = await (await fetch("data/gene_markers.json")).json();
-      for (const g of gm) { const o = document.createElement("option"); o.textContent = g; geneSelect.appendChild(o); }
-      const pm = await (await fetch("data/protein_markers.json")).json();
-      for (const p of pm) { const o = document.createElement("option"); o.textContent = p; proteinSelect.appendChild(o); }
-    } catch (e) {}
-  })();
   window.addEventListener("resize", resize);
   bindPanZoom(heCanvas); bindPanZoom(cellCanvas); bindPanZoom(overlayCanvas);
   resize();
