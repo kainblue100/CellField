@@ -279,6 +279,17 @@
   colorMode.onchange = ()=>queueRedraw();
   geneSelect.onchange = ()=>{ if (colorMode.value !== "gene") colorMode.value = "gene"; queueRedraw(); };
   proteinSelect.onchange = ()=>{ if (colorMode.value !== "protein") colorMode.value = "protein"; queueRedraw(); };
+  const geneSection = document.getElementById("genes");
+  const proteinSection = document.getElementById("proteins");
+  geneSection.style.display = "none";
+  proteinSection.style.display = "none";
+  document.getElementById("toggleAnalysis").onclick = ()=>{
+    const vis = geneSection.style.display === "none";
+    geneSection.style.display = vis ? "" : "none";
+    proteinSection.style.display = vis ? "" : "none";
+    document.getElementById("toggleAnalysis").textContent = vis ? "Analysis ▾" : "Analysis ▸";
+    resize();
+  };
   (async ()=>{
     try {
       const gm = await (await fetch("data/gene_markers.json")).json();
