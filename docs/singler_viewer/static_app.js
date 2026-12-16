@@ -283,11 +283,19 @@
   })();
   const geneSection = document.getElementById("genes");
   const proteinSection = document.getElementById("proteins");
+  const xeniumSection = document.getElementById("xenium");
   const statsSidebar = document.querySelector(".stats-sidebar");
   geneSection.style.display = "none";
   proteinSection.style.display = "none";
+  xeniumSection.style.display = "none";
   document.getElementById("toggleStats").onclick = ()=>{
     statsSidebar.style.display = statsSidebar.style.display === "block" ? "none" : "block";
+  };
+  document.getElementById("toggleXenium").onclick = ()=>{
+    const vis = xeniumSection.style.display === "none";
+    xeniumSection.style.display = vis ? "" : "none";
+    document.getElementById("toggleXenium").textContent = vis ? "Xenium ▾" : "Xenium ▸";
+    resize();
   };
   document.getElementById("toggleAnalysis").onclick = ()=>{
     const vis = geneSection.style.display === "none";
