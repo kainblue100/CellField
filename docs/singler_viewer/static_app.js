@@ -283,8 +283,12 @@
   })();
   const geneSection = document.getElementById("genes");
   const proteinSection = document.getElementById("proteins");
+  const statsSidebar = document.querySelector(".stats-sidebar");
   geneSection.style.display = "none";
   proteinSection.style.display = "none";
+  document.getElementById("toggleStats").onclick = ()=>{
+    statsSidebar.style.display = statsSidebar.style.display === "block" ? "none" : "block";
+  };
   document.getElementById("toggleAnalysis").onclick = ()=>{
     const vis = geneSection.style.display === "none";
     geneSection.style.display = vis ? "" : "none";
