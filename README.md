@@ -10,6 +10,7 @@
 | 📊 结果对比页 | [https://kainblue100.github.io/CellField/comparison.html](https://kainblue100.github.io/CellField/comparison.html) |
 | 📄 论文页 | [https://kainblue100.github.io/CellField/paper.html](https://kainblue100.github.io/CellField/paper.html) |
 | 📖 教程页 | [https://kainblue100.github.io/CellField/tutorial.html](https://kainblue100.github.io/CellField/tutorial.html) |
+| 🔬 交互式结果查看器（17 张 MRXS） | [https://kainblue100.github.io/CellField/singler_viewer/](https://kainblue100.github.io/CellField/singler_viewer/) |
 
 ---
 
@@ -22,6 +23,38 @@
 | **单细胞处理能力** | **41,207** | 149 | 276× |
 | **细胞类型准确率**（10 类 ground-truth） | **0.406** | — | 超数据上界 0.355 |
 | **训练稳定性** | 稳定 | inf/nan（149 细胞退化） | ✅ |
+
+## 📌 当前状态与待办（更新于 2026-12-16）
+
+### ✅ 已完成并上线
+
+- **交互式 viewer**（17 张 MRXS 肺癌切片，三窗格 H&E/细胞/overlay，可缩放平移）
+- **细胞类型注释**（LuCA 12 类 + Malignant cell，~97.8% 注释率）
+- **302 基因原位热图**（viridis，叠加 H&E，实时切换）
+- **33 蛋白原位热图**（viridis，叠加 H&E，实时切换）
+- 基因 + 蛋白的 t-SNE / 热图 / 统计表
+- **H&E → 空间蛋白组学**（mean PCC 0.251，见上）
+
+### ⏳ 待办 / 已知局限
+
+1. **VirTues-M2 / Hist2Prot 基线对比**（H&E → 空间蛋白）—— 进行中（安装 VirTues-M2）
+2. **恶性 vs 正常上皮区分弱**（恶性仅 ~4.8%）—— 根因：单细胞 302 基因判别力不足
+3. **免疫细类难分**（CD8 0.089 / CD20 0.009 / CD4 0.130）—— H&E 形态不可分（GHIST 同样承认）
+4. **spot 级 17,943 基因全表达未保存**（17 片只存了 spot 细胞类型 codes）
+5. **生存分析 / CNV 验证 / 克隆系统发育**—— 之前列的 blocker，未完成
+6. **精确 H&E↔IMC 配准不可行**（rigamonti 为相邻切片，用近似对齐，PCC 0.251 有效）
+
+### 关键结果速览
+
+| 任务 | 结果 |
+|---|---|
+| H&E → 基因（单细胞 302）| PCC 0.133 |
+| H&E → 基因（spot 17,943）| PCC 0.364 |
+| **H&E → 蛋白（38 marker）** | **mean PCC 0.251** |
+| 细胞类型注释（LuCA）| ~97.8% 注释 |
+| 对比 GHIST | CellField 0.133 vs GHIST 0.073 |
+
+---
 
 ## 模型架构（论文 Figure 1）
 
@@ -70,7 +103,7 @@ Path2Space、Thor、HEiST、PICASSO、PathoSig、Tangram、Pan-tumor ST、PH2ST�
 - ✅ **全转录组补全**（stPainter/LUNA）：302 → 17,764 基因（LuCA 参考岭回归）
 - ✅ **空间亚型分型**（VISTA/PRISM）：8 个空间域 + 细胞类型组成
 - ✅ **CNV/演化推断**（HisToSpatialCNV）：染色体 CNV 谱 + 4 亚克隆
-- ⏳ **空间蛋白组学**（Hist2Prot + STEP）：CODEX 数据已定位（Zenodo 12624860）
+- ✅ **H&E → 空间蛋白组学**（38 蛋白 marker，spora rigamonti NSCLC IMC + 配对 H&E）：mean PCC **0.251**（CD66a 0.61、PanCytokeratin 0.45、Ki67 0.39），并已预测 17 张 MRXS 原位蛋白分布
 - ⏳ **分型预后生存**（VISTA/PRISM）：TCGA 生存数据待下载
 
 ## 数据来源（服务器 /mnt/storage/bzhang）
