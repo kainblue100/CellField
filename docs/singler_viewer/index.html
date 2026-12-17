@@ -27,6 +27,7 @@
       <button id="toggleStats" type="button">Stats</button>
       <button id="toggleAnalysis" type="button">Analysis ▸</button>
       <button id="toggleXenium" type="button">Xenium ▸</button>
+      <button id="togglePerturb" type="button">Perturb ▸</button>
     </div>
   </header>
 
@@ -101,7 +102,31 @@
     </div>
   </section>
 
+  <section class="gene-section" id="perturb" style="display:none">
+    <h2>CellField-Perturb · HCC 治疗前后 · 三视窗（CODEX 细胞类型）</h2>
+    <div class="perturb-controls" style="margin:8px 0">
+      <label>Patient <select id="perturbPatient"></select></label>
+      <span id="perturbInfo" class="muted" style="margin-left:12px"></span>
+    </div>
+    <div class="panes">
+      <section class="pane">
+        <div class="pane-label">扰动前 H&amp;E + 细胞注释</div>
+        <canvas id="perturbPreCanvas"></canvas>
+      </section>
+      <section class="pane">
+        <div class="pane-label">扰动后 H&amp;E</div>
+        <canvas id="perturbPostCanvas"></canvas>
+      </section>
+      <section class="pane">
+        <div class="pane-label">扰动后 H&amp;E + 细胞类型</div>
+        <canvas id="perturbPostOverlayCanvas"></canvas>
+        <div class="legend" id="perturbLegend"></div>
+      </section>
+    </div>
+  </section>
+
   <div class="status" id="status">Loading…</div>
   <script src="static_app.js"></script>
+  <script src="perturb_app.js"></script>
 </body>
 </html>
