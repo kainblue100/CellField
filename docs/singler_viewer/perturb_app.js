@@ -3,7 +3,7 @@
   const PATIENTS = [70, 71, 72, 73, 74, 75, 83, 84, 85, 86];
   let curPatient = 70;
   let meta = null;
-  let preCells = null, postCells = null;   // {x,y,r,code}
+  let preCells = null, postCells = null;
   let preCam = { x: 0, y: 0, scale: 0.5 };
   let postCam = { x: 0, y: 0, scale: 0.5 };
   let preTiles = new Map(), postTiles = new Map();
@@ -11,12 +11,18 @@
   let colors = [];
   let labels = [];
   let drag = null;
+  let markers = [];
+  let proteinPre = null, proteinPost = null;
+  let colorMode = "type";
+  let proteinIdx = 0;
 
   const preCanvas = document.getElementById("perturbPreCanvas");
   const postCanvas = document.getElementById("perturbPostCanvas");
   const postOvCanvas = document.getElementById("perturbPostOverlayCanvas");
   const patientSel = document.getElementById("perturbPatient");
   const infoEl = document.getElementById("perturbInfo");
+  const colorSel = document.getElementById("perturbColor");
+  const proteinSel = document.getElementById("perturbProtein");
 
   function resize() {
     for (const c of [preCanvas, postCanvas, postOvCanvas]) {
@@ -72,7 +78,31 @@
       else { ctx.strokeStyle = "#1c2436"; ctx.strokeRect(sx, sy, ww * cam.scale, wh * cam.scale); }
     }
   }
-  function drawCells(ctx, canvas, cam, cells) {
+  function f16tof32(h) {
+    const s = (h & 0x8000) >> 15, e = (h & 0x7C00) >> 10, f = h & 0x03FF;
+    let v;
+    if (e === 0) v = f === 0 ? 0 : Math.pow(2, -14) * (f / 1024);
+    else if (e === 31) v = f === 0 ? Infinity : NaN;
+    else v = Math.pow(2, e - 15) * (1 + f / 1024);
+    return s ? -v : v;
+  }
+  const VIRIDIS = [[0.267,0.005,0.329],[0.283,0.141,0.458],[0.254,0.265,0.530],[0.207,0.372,0.553],[0.164,0.471,0.558],[0.128,0.567,0.551],[0.135,0.659,0.518],[0.267,0.749,0.441],[0.478,0.821,0.318],[0.741,0.873,0.150],[0.993,0.906,0.144]];
+  function viridis(t) {
+    const x = Math.max(0, Math.min(1, t)) * (VIRIDIS.length - 1);
+    const i = Math.floor(x), f = x - i;
+    if (i >= VIRIDIS.length - 1) return VIRIDIS[VIRIDIS.length - 1];
+    return VIRIDIS[i].map((v, k) => v + (VIRIDIS[i + 1][k] - v) * f);
+  }
+  function cellColor(i, cells, prot) {
+    if (colorMode === "protein" && prot) {
+      const v = prot[i * markers.length + proteinIdx];
+      const t = Math.max(0, Math.min(1, (v + 0.5) / 6.0));
+      const c = viridis(t);
+      return `rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`;
+    }
+    return colors[cells.code[i]] || "#9ca3af";
+  }
+  function drawCells(ctx, canvas, cam, cells, prot) {
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = cells.x.length;
@@ -80,8 +110,7 @@
       const x = cells.x[i], y = cells.y[i];
       const p = { x: (x - cam.x) * cam.scale + canvas.width / (2 * dpr), y: (y - cam.y) * cam.scale + canvas.height / (2 * dpr) };
       if (p.x < -10 || p.x > canvas.width / dpr + 10 || p.y < -10 || p.y > canvas.height / dpr + 10) continue;
-      const c = cells.code[i];
-      ctx.fillStyle = colors[c] || "#9ca3af";
+      ctx.fillStyle = cellColor(i, cells, prot);
       const rr = Math.max(1.8, cells.r[i] * cam.scale);
       ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
       ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
@@ -91,13 +120,13 @@
     requestAnimationFrame(() => {
       if (!meta) return;
       drawTiles(preCanvas.getContext("2d"), preCanvas, preCam, "pre", meta.pre);
-      drawCells(preCanvas.getContext("2d"), preCanvas, preCam, preCells);
+      drawCells(preCanvas.getContext("2d"), preCanvas, preCam, preCells, proteinPre);
       drawTiles(postCanvas.getContext("2d"), postCanvas, postCam, "post", meta.post);
       drawTiles(postOvCanvas.getContext("2d"), postOvCanvas, postCam, "post", meta.post);
-      drawCells(postOvCanvas.getContext("2d"), postOvCanvas, postCam, postCells);
+      drawCells(postOvCanvas.getContext("2d"), postOvCanvas, postCam, postCells, proteinPost);
     });
   }
-  function bindPanZoom(canvas, cam, dim) {
+  function bindPanZoom(canvas, cam) {
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
@@ -118,6 +147,26 @@
     cam.scale = Math.min(r.width / dim.width, r.height / dim.height) * 0.98;
     cam.x = dim.width / 2; cam.y = dim.height / 2;
   }
+  async function loadProtein(p) {
+    try {
+      if (!markers.length) {
+        markers = await (await fetch("data/perturb_markers.json")).json();
+        for (const m of markers) { const o = document.createElement("option"); o.value = m; o.textContent = m; proteinSel.appendChild(o); }
+      }
+      const [bp, bq] = await Promise.all([
+        (await fetch(`data/perturb_${p}_pre_protein.bin`)).arrayBuffer(),
+        (await fetch(`data/perturb_${p}_post_protein.bin`)).arrayBuffer(),
+      ]);
+      const parse = (buf) => {
+        const dv = new DataView(buf);
+        const n = dv.byteLength / 2;
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++) out[i] = f16tof32(dv.getUint16(i * 2, true));
+        return out;
+      };
+      proteinPre = parse(bp); proteinPost = parse(bq);
+    } catch (e) { console.error("protein load failed", e); }
+  }
   async function loadPatient(p) {
     curPatient = p;
     preTiles.clear(); postTiles.clear(); inflight.clear();
@@ -131,11 +180,18 @@
     fitCam(preCam, meta.pre); fitCam(postCam, meta.post);
     renderLegend();
     if (infoEl) infoEl.textContent = `Patient ${meta.patient} · ${meta.response} · pre ${meta.pre_region} (${meta.n_cells_pre} cells) → post ${meta.post_region} (${meta.n_cells_post} cells)`;
+    loadProtein(p);
     queueRedraw();
   }
   function renderLegend() {
     let el = document.getElementById("perturbLegend");
     if (!el) return;
+    if (colorMode === "protein") {
+      let html = '<div class="legend-title">蛋白表达（viridis，低→高）</div>';
+      html += '<div style="width:150px;height:10px;background:linear-gradient(to right,#440154,#3b528b,#21918c,#5ec962,#fde725)"></div>';
+      el.innerHTML = html;
+      return;
+    }
     let html = "";
     for (let i = 0; i < labels.length; i++) {
       html += `<div class="legend-item"><span class="swatch" style="background:${colors[i]}"></span>${labels[i]}</div>`;
@@ -145,6 +201,8 @@
   PATIENTS.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = p; patientSel.appendChild(o); });
   patientSel.value = curPatient;
   patientSel.onchange = () => loadPatient(+patientSel.value);
+  if (colorSel) colorSel.onchange = () => { colorMode = colorSel.value; proteinSel.style.display = colorMode === "protein" ? "" : "none"; renderLegend(); queueRedraw(); };
+  if (proteinSel) { proteinSel.style.display = "none"; proteinSel.onchange = () => { proteinIdx = proteinSel.selectedIndex; queueRedraw(); }; }
   const perturbSection = document.getElementById("perturb");
   const togglePerturb = document.getElementById("togglePerturb");
   if (togglePerturb) togglePerturb.onclick = () => {
@@ -153,9 +211,9 @@
     togglePerturb.textContent = vis ? "Perturb ▾" : "Perturb ▸";
     resize();
   };
-  bindPanZoom(preCanvas, preCam, {});
-  bindPanZoom(postCanvas, postCam, {});
-  bindPanZoom(postOvCanvas, postCam, {});
+  bindPanZoom(preCanvas, preCam);
+  bindPanZoom(postCanvas, postCam);
+  bindPanZoom(postOvCanvas, postCam);
   window.addEventListener("resize", resize);
   resize();
   loadPatient(curPatient).catch(e => console.error(e));
