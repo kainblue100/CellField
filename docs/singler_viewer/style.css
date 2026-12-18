@@ -5,14 +5,10 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", "Helvetica Neue", sans-serif; }
-body {
-  display: grid;
-  grid-template-rows: auto 65vh auto auto;
-  grid-template-columns: 1fr;
-  grid-template-areas: "bar" "panes" "genes" "status";
-}
+body { display: flex; flex-direction: column; }
+.bar, .panes, .gene-section, .status { flex: 0 0 auto; }
 .bar {
-  grid-area: bar; display: flex; justify-content: space-between; gap: 16px; align-items: center;
+  display: flex; justify-content: space-between; gap: 16px; align-items: center;
   padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel);
 }
 .brand { display: flex; gap: 10px; align-items: baseline; }
@@ -22,7 +18,7 @@ body {
 .controls select, .controls button { background: #0f1420; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; }
 .controls button { cursor: pointer; }
 
-.panes { grid-area: panes; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; height: 65vh; min-height: 0; }
+.panes { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; height: 65vh; min-height: 0; }
 .pane { position: relative; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--he-bg); overflow: hidden; }
 #cellPane { background: var(--cell-bg); }
 #overlayPane { border-right: none; background: var(--he-bg); }
@@ -46,12 +42,14 @@ canvas.dragging { cursor: grabbing; }
 .stats-table td.num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cell-info { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
-.status { grid-area: status; padding: 6px 14px; border-top: 1px solid var(--line); background: #0e121a; color: var(--muted); font-size: 12px; }
+.status { padding: 6px 14px; border-top: 1px solid var(--line); background: #0e121a; color: var(--muted); font-size: 12px; }
 
 .gene-section {
-  grid-area: genes; border-top: 1px solid var(--line); background: var(--panel);
+  border-top: 1px solid var(--line); background: var(--panel);
   padding: 14px 16px; overflow: auto; max-height: 62vh;
 }
+#perturb { max-height: none; }
+.gene-section .panes { height: 60vh; }
 .gene-section h2 { margin: 0 0 10px; font-size: 15px; color: var(--text); }
 .gene-section h3 { margin: 14px 0 8px; font-size: 13px; color: var(--text); }
 .gene-plots { display: flex; gap: 18px; flex-wrap: wrap; }
@@ -66,7 +64,6 @@ canvas.dragging { cursor: grabbing; }
 .gene-table .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 
 @media (max-width: 960px) {
-  body { grid-template-columns: 1fr; grid-template-areas: "bar" "panes" "stats" "status"; }
   .panes { grid-template-columns: 1fr; grid-template-rows: 42vh 42vh auto; }
   #overlayPane { grid-column: 1; }
   .stats-sidebar { border-left: none; border-top: 1px solid var(--line); max-height: 40vh; }

@@ -32,6 +32,7 @@
       c.height = Math.max(1, Math.floor(r.height * dpr));
       c.style.width = `${r.width}px`; c.style.height = `${r.height}px`;
     }
+    ensureFit();
     queueRedraw();
   }
   function screenToWorld(sx, sy, canvas, cam) {
@@ -61,6 +62,7 @@
     const w = canvas.width, h = canvas.height;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#0d0f14"; ctx.fillRect(0, 0, w, h);
+    if (!(cam.scale > 0) || !isFinite(cam.scale)) return;
     const level = chooseLevel(cam, dim.levels); const lv = dim.levels[level]; const chunk = 512;
     const halfW = (w / dpr) / (2 * cam.scale), halfH = (h / dpr) / (2 * cam.scale);
     const x0 = cam.x - halfW, y0 = cam.y - halfH, x1 = cam.x + halfW, y1 = cam.y + halfH;
@@ -103,6 +105,7 @@
     return colors[cells.code[i]] || "#9ca3af";
   }
   function drawCells(ctx, canvas, cam, cells, prot) {
+    if (!(cam.scale > 0) || !isFinite(cam.scale)) return;
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = cells.x.length;
@@ -142,10 +145,18 @@
     canvas.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; cam.x = drag.camX - dx / cam.scale; cam.y = drag.camY - dy / cam.scale; queueRedraw(); });
     canvas.addEventListener("pointerup", () => { drag = null; });
   }
+  let fitted = false;
   function fitCam(cam, dim) {
+    if (!dim) return false;
     const r = preCanvas.getBoundingClientRect();
+    if (!(r.width > 1 && r.height > 1)) return false;
     cam.scale = Math.min(r.width / dim.width, r.height / dim.height) * 0.98;
     cam.x = dim.width / 2; cam.y = dim.height / 2;
+    return cam.scale > 0 && isFinite(cam.scale);
+  }
+  function ensureFit() {
+    if (fitted || !meta) return;
+    if (fitCam(preCam, meta.pre) && fitCam(postCam, meta.post)) fitted = true;
   }
   async function loadProtein(p) {
     try {
@@ -177,7 +188,7 @@
     postCells = { x: Float32Array.from(cpost.x), y: Float32Array.from(cpost.y), r: Float32Array.from(cpost.r), code: Int32Array.from(cpost.code) };
     labels = meta.cell_type_labels;
     colors = (meta.cell_type_colors || []).map(rgb => `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
-    fitCam(preCam, meta.pre); fitCam(postCam, meta.post);
+    fitted = false; ensureFit();
     renderLegend();
     if (infoEl) infoEl.textContent = `Patient ${meta.patient} · ${meta.response} · pre ${meta.pre_region} (${meta.n_cells_pre} cells) → post ${meta.post_region} (${meta.n_cells_post} cells)`;
     loadProtein(p);
@@ -210,6 +221,8 @@
     perturbSection.style.display = vis ? "" : "none";
     togglePerturb.textContent = vis ? "Perturb ▾" : "Perturb ▸";
     resize();
+    ensureFit();
+    queueRedraw();
   };
   bindPanZoom(preCanvas, preCam);
   bindPanZoom(postCanvas, postCam);
