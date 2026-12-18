@@ -1,0 +1,95 @@
+{
+  "task": "CellField-Perturb H&E -> CODEX protein (50 markers)",
+  "n_cells": 837801,
+  "n_patients": 10,
+  "n_markers": 50,
+  "patient_level_mean_pcc": 0.20240142990083312,
+  "perturbation": {
+    "mae_nochange": 0.014844694081693888,
+    "mae_avgchange": 0.010728170070797205,
+    "mae_model": 0.2200910598039627,
+    "dir_model": 0.514
+  },
+  "per_patient": [
+    {
+      "patient": 70,
+      "mean_pcc": 0.15409255228844318,
+      "mae_nochange": 0.015775443986058235,
+      "mae_avgchange": 0.009533526375889778,
+      "mae_model": 0.169164776802063,
+      "dir_model": 0.8
+    },
+    {
+      "patient": 71,
+      "mean_pcc": 0.10891677130314012,
+      "mae_nochange": 0.01263639610260725,
+      "mae_avgchange": 0.009076905436813831,
+      "mae_model": 0.37488219141960144,
+      "dir_model": 0.3
+    },
+    {
+      "patient": 72,
+      "mean_pcc": 0.2326807700225049,
+      "mae_nochange": 0.018524017184972763,
+      "mae_avgchange": 0.011922265402972698,
+      "mae_model": 0.2428235560655594,
+      "dir_model": 0.14
+    },
+    {
+      "patient": 73,
+      "mean_pcc": 0.2408884784726999,
+      "mae_nochange": 0.018504885956645012,
+      "mae_avgchange": 0.008827414363622665,
+      "mae_model": 0.12904901802539825,
+      "dir_model": 0.76
+    },
+    {
+      "patient": 74,
+      "mean_pcc": 0.19203513889116536,
+      "mae_nochange": 0.014241709373891354,
+      "mae_avgchange": 0.012813818641006947,
+      "mae_model": 0.15717272460460663,
+      "dir_model": 0.7
+    },
+    {
+      "patient": 75,
+      "mean_pcc": 0.22809054972759518,
+      "mae_nochange": 0.010892319492995739,
+      "mae_avgchange": 0.011752968654036522,
+      "mae_model": 0.42705443501472473,
+      "dir_model": 0.38
+    },
+    {
+      "patient": 83,
+      "mean_pcc": 0.18088862619432672,
+      "mae_nochange": 0.012822352349758148,
+      "mae_avgchange": 0.009837274439632893,
+      "mae_model": 0.17507484555244446,
+      "dir_model": 0.58
+    },
+    {
+      "patient": 84,
+      "mean_pcc": 0.1977175765902572,
+      "mae_nochange": 0.016075436025857925,
+      "mae_avgchange": 0.007172818295657635,
+      "mae_model": 0.16627433896064758,
+      "dir_model": 0.58
+    },
+    {
+      "patient": 85,
+      "mean_pcc": 0.21339686756540574,
+      "mae_nochange": 0.008614309132099152,
+      "mae_avgchange": 0.011196966283023357,
+      "mae_model": 0.17183992266654968,
+      "dir_model": 0.48
+    },
+    {
+      "patient": 86,
+      "mean_pcc": 0.2753069679527929,
+      "mae_nochange": 0.0203600712120533,
+      "mae_avgchange": 0.015147742815315723,
+      "mae_model": 0.18757478892803192,
+      "dir_model": 0.42
+    }
+  ]
+}

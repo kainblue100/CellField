@@ -56,6 +56,54 @@
 
 ---
 
+## 🧪 CellField-Perturb（H&E → 扰动后 RNA/蛋白/细胞组成变化预测）
+
+> 研究原型：只用治疗前 H&E + 干预条件，预测目标区域在干预后的 RNA、蛋白、细胞组成变化。不用于临床用药决策。
+
+### 数据可用性（已下载）
+
+| 数据集 | 内容 | 状态 |
+|---|---|---|
+| HCC v2（Zenodo 19123188）| H&E + Visium(RNA) + CODEX(蛋白) | ✅ 三模态配对核对完成 |
+| 肺癌 IMC（Zenodo 14625562）| H&E + 38 蛋白 | ✅ 已下载 |
+| GSE342824（Xenium，EGFR 肺腺癌）| DAPI + 389 基因（无 H&E）| ✅ 已下载 |
+
+### 配对清单（HCC v2 三模态）
+
+- CODEX：Pre 24 / Post 24（48）
+- H&E∩CODEX：Pre 18 / Post 18（36，10 患者）
+- Visium∩CODEX：Pre 17 / Post 10
+- 三模态（H&E+Visium+CODEX）：Pre 14 / Post 6（20，8 患者，4 患者前后均有）
+
+### 结果（诚实报告）
+
+| 任务 | 结果 | 结论 |
+|---|---|---|
+| H&E → CODEX 蛋白（50 标记，单细胞）| 患者级 mean PCC **0.202** | 静态预测有效 |
+| 扰动变化量预测 | 模型 MAE 0.220 vs "不变" 0.015 vs "平均变化" 0.011 | ❌ 模型失败（不宣称有效）|
+
+**根因**：治疗前后蛋白均值变化极小（arcsinh 0.015），而模型预测噪声（PCC 0.20）远大于该信号，相减后噪声淹没真实变化。
+
+### 已知缺口
+
+- **H&E→Visium RNA（spot 级）不可做**：Visium spot 在 CytAssist 坐标，与 HE_Release 无直接配准变换（真实数据缺口）。
+- GSE342824 无 H&E（仅 DAPI），只能做"空间 RNA 进展"，不能做 H&E 输入。
+
+### 代码
+
+```
+perturb/
+├── extract_codex_uni.py    # CODEX 细胞位置提取 H&E patch + UNI 特征
+├── train_codex_protein.py  # 患者级留一法训练 + 扰动评估
+└── gen_perturb_fig.py      # 结果图 + JSON
+```
+
+### 交互结果
+
+[singler_viewer](https://kainblue100.github.io/CellField/singler_viewer/) → 点 **Perturb ▸** 查看 10 患者前后三视窗（CODEX 细胞类型 + 结果图）。
+
+---
+
 ## 模型架构（论文 Figure 1）
 
 CellField 的核心差异（vs GHIST）：
