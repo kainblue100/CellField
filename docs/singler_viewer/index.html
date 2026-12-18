@@ -43,7 +43,7 @@
     <section class="pane" id="overlayPane">
       <div class="pane-label">Overlay · H&amp;E + cell types</div>
       <canvas id="overlayCanvas"></canvas>
-      <img id="heatmapImg" alt="expression heatmap" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#0d0f14;" />
+      <img loading="lazy" id="heatmapImg" alt="expression heatmap" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#0d0f14;" />
       <div class="legend">
         <div class="legend-title">Cell types (LuCA)</div>
         <div class="legend-item"><span class="swatch" style="background:#dc2626"></span>Malignant cell</div>
@@ -72,8 +72,8 @@
   <section class="gene-section" id="genes">
     <h2>Key gene expression · t-SNE &amp; heatmap</h2>
     <div class="gene-plots">
-      <figure><img src="gen_plots/tsne.png" alt="t-SNE" /><figcaption>t-SNE · cells colored by LuCA cell type</figcaption></figure>
-      <figure><img src="gen_plots/heatmap.png" alt="Heatmap" /><figcaption>Mean predicted expression · key genes × cell types</figcaption></figure>
+      <figure><img loading="lazy" src="gen_plots/tsne.png" alt="t-SNE" /><figcaption>t-SNE · cells colored by LuCA cell type</figcaption></figure>
+      <figure><img loading="lazy" src="gen_plots/heatmap.png" alt="Heatmap" /><figcaption>Mean predicted expression · key genes × cell types</figcaption></figure>
     </div>
     <div class="gene-table-wrap">
       <h3>Key gene statistics (mean predicted expression per cell type)</h3>
@@ -84,8 +84,8 @@
   <section class="gene-section" id="proteins">
     <h2>Key protein expression · t-SNE &amp; heatmap</h2>
     <div class="gene-plots">
-      <figure><img src="protein_plots/protein_tsne.png" alt="Protein t-SNE" /><figcaption>t-SNE · cells colored by LuCA cell type (protein)</figcaption></figure>
-      <figure><img src="protein_plots/protein_heatmap.png" alt="Protein heatmap" /><figcaption>Mean predicted protein · markers × cell types</figcaption></figure>
+      <figure><img loading="lazy" src="protein_plots/protein_tsne.png" alt="Protein t-SNE" /><figcaption>t-SNE · cells colored by LuCA cell type (protein)</figcaption></figure>
+      <figure><img loading="lazy" src="protein_plots/protein_heatmap.png" alt="Protein heatmap" /><figcaption>Mean predicted protein · markers × cell types</figcaption></figure>
     </div>
     <div class="gene-table-wrap">
       <h3>Key protein statistics (mean predicted protein per cell type)</h3>
@@ -96,9 +96,9 @@
   <section class="gene-section" id="xenium">
     <h2>10x Xenium 肺癌对比 · 四视窗（细胞多边形）</h2>
     <div class="gene-plots">
-      <figure><img src="xenium_compare/quad4_lung_s1_roi01.png" alt="ROI01" /><figcaption>lung_s1 ROI01 · H&E / Xenium 注释 / CellField 预测 / 重叠</figcaption></figure>
-      <figure><img src="xenium_compare/quad4_lung_s1_roi02.png" alt="ROI02" /><figcaption>lung_s1 ROI02</figcaption></figure>
-      <figure><img src="xenium_compare/quad4_lung_s1_roi03.png" alt="ROI03" /><figcaption>lung_s1 ROI03</figcaption></figure>
+      <figure><img loading="lazy" src="xenium_compare/quad4_lung_s1_roi01.png" alt="ROI01" /><figcaption>lung_s1 ROI01 · H&E / Xenium 注释 / CellField 预测 / 重叠</figcaption></figure>
+      <figure><img loading="lazy" src="xenium_compare/quad4_lung_s1_roi02.png" alt="ROI02" /><figcaption>lung_s1 ROI02</figcaption></figure>
+      <figure><img loading="lazy" src="xenium_compare/quad4_lung_s1_roi03.png" alt="ROI03" /><figcaption>lung_s1 ROI03</figcaption></figure>
     </div>
   </section>
 
@@ -126,33 +126,33 @@
       </section>
     </div>
     <div class="gene-plots" style="margin-top:16px">
-      <figure><img src="perturb_results/perturb_protein_pcc.png" alt="Protein PCC" /><figcaption>H&amp;E → CODEX 蛋白（50 标记）· 患者级 mean PCC = 0.202（静态预测有效）</figcaption></figure>
-      <figure><img src="perturb_results/perturb_change_mae.png" alt="Change MAE" /><figcaption>扰动变化量 MAE · 模型 0.220 vs “不变”基线 0.015（模型失败，按诚实标准不宣称有效）</figcaption></figure>
+      <figure><img loading="lazy" src="perturb_results/perturb_protein_pcc.png" alt="Protein PCC" /><figcaption>H&amp;E → CODEX 蛋白（50 标记）· 患者级 mean PCC = 0.202（静态预测有效）</figcaption></figure>
+      <figure><img loading="lazy" src="perturb_results/perturb_change_mae.png" alt="Change MAE" /><figcaption>扰动变化量 MAE · 模型 0.220 vs “不变”基线 0.015（模型失败，按诚实标准不宣称有效）</figcaption></figure>
     </div>
     <div class="gene-plots" style="margin-top:16px">
-      <figure><img src="perturb_results/mouse_de_sig.png" alt="Mouse DE signature" style="max-width:520px" /><figcaption>小鼠肺癌 Perturb-map：Tgfbr2/Jak2/Ifngr2 敲除 → 人同源基因 logFC（真实扰动数据）</figcaption></figure>
+      <figure><img loading="lazy" src="perturb_results/mouse_de_sig.png" alt="Mouse DE signature" style="max-width:520px" /><figcaption>小鼠肺癌 Perturb-map：Tgfbr2/Jak2/Ifngr2 敲除 → 人同源基因 logFC（真实扰动数据）</figcaption></figure>
     </div>
     <p class="muted">基因扰动关键发现：<b>Tgfbr2 KO → ECM↑</b>（COL1A1/3A1、FN1、TIMP1、TNC）；<b>Ifngr2 KO → IFN-γ 应答↓</b>（CXCL9↓、MHC-I↓）+ ECM↑。275 个人同源基因可与 17 张切片迁移（基因层面有依据；H&E 形态变化在低分辨率数据上无法干净确认）。</p>
     <h3 style="margin-top:20px">基因扰动 5 面板 · 17 张 LUAD 切片（Tgfbr2 KO → COL1A1↑/ECM↑）</h3>
     <p class="muted">每张：原H&E / 扰动后H&E（分子扰动，形态作参照）/ +细胞类型 / +蛋白 aSMA / +扰动后 COL1A1 热图。基于鼠 GSE193460 真实扰动签名迁移（275 人同源基因）。</p>
     <div class="gene-plots" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
-      <figure><img src="perturb5/perturb5_1.png" alt="perturb5_1" style="width:100%"/><figcaption>slice 1</figcaption></figure>
-      <figure><img src="perturb5/perturb5_21.png" alt="perturb5_21" style="width:100%"/><figcaption>slice 21</figcaption></figure>
-      <figure><img src="perturb5/perturb5_41.png" alt="perturb5_41" style="width:100%"/><figcaption>slice 41</figcaption></figure>
-      <figure><img src="perturb5/perturb5_61.png" alt="perturb5_61" style="width:100%"/><figcaption>slice 61</figcaption></figure>
-      <figure><img src="perturb5/perturb5_71.png" alt="perturb5_71" style="width:100%"/><figcaption>slice 71</figcaption></figure>
-      <figure><img src="perturb5/perturb5_81.png" alt="perturb5_81" style="width:100%"/><figcaption>slice 81</figcaption></figure>
-      <figure><img src="perturb5/perturb5_101.png" alt="perturb5_101" style="width:100%"/><figcaption>slice 101</figcaption></figure>
-      <figure><img src="perturb5/perturb5_121.png" alt="perturb5_121" style="width:100%"/><figcaption>slice 121</figcaption></figure>
-      <figure><img src="perturb5/perturb5_141.png" alt="perturb5_141" style="width:100%"/><figcaption>slice 141</figcaption></figure>
-      <figure><img src="perturb5/perturb5_161.png" alt="perturb5_161" style="width:100%"/><figcaption>slice 161</figcaption></figure>
-      <figure><img src="perturb5/perturb5_181.png" alt="perturb5_181" style="width:100%"/><figcaption>slice 181</figcaption></figure>
-      <figure><img src="perturb5/perturb5_201.png" alt="perturb5_201" style="width:100%"/><figcaption>slice 201</figcaption></figure>
-      <figure><img src="perturb5/perturb5_211.png" alt="perturb5_211" style="width:100%"/><figcaption>slice 211</figcaption></figure>
-      <figure><img src="perturb5/perturb5_221.png" alt="perturb5_221" style="width:100%"/><figcaption>slice 221</figcaption></figure>
-      <figure><img src="perturb5/perturb5_241.png" alt="perturb5_241" style="width:100%"/><figcaption>slice 241</figcaption></figure>
-      <figure><img src="perturb5/perturb5_261.png" alt="perturb5_261" style="width:100%"/><figcaption>slice 261</figcaption></figure>
-      <figure><img src="perturb5/perturb5_281.png" alt="perturb5_281" style="width:100%"/><figcaption>slice 281</figcaption></figure>
+      <figure><img src="perturb5/perturb5_1.jpg" loading="lazy" alt="perturb5_1" style="width:100%"/><figcaption>slice 1</figcaption></figure>
+      <figure><img src="perturb5/perturb5_21.jpg" loading="lazy" alt="perturb5_21" style="width:100%"/><figcaption>slice 21</figcaption></figure>
+      <figure><img src="perturb5/perturb5_41.jpg" loading="lazy" alt="perturb5_41" style="width:100%"/><figcaption>slice 41</figcaption></figure>
+      <figure><img src="perturb5/perturb5_61.jpg" loading="lazy" alt="perturb5_61" style="width:100%"/><figcaption>slice 61</figcaption></figure>
+      <figure><img src="perturb5/perturb5_71.jpg" loading="lazy" alt="perturb5_71" style="width:100%"/><figcaption>slice 71</figcaption></figure>
+      <figure><img src="perturb5/perturb5_81.jpg" loading="lazy" alt="perturb5_81" style="width:100%"/><figcaption>slice 81</figcaption></figure>
+      <figure><img src="perturb5/perturb5_101.jpg" loading="lazy" alt="perturb5_101" style="width:100%"/><figcaption>slice 101</figcaption></figure>
+      <figure><img src="perturb5/perturb5_121.jpg" loading="lazy" alt="perturb5_121" style="width:100%"/><figcaption>slice 121</figcaption></figure>
+      <figure><img src="perturb5/perturb5_141.jpg" loading="lazy" alt="perturb5_141" style="width:100%"/><figcaption>slice 141</figcaption></figure>
+      <figure><img src="perturb5/perturb5_161.jpg" loading="lazy" alt="perturb5_161" style="width:100%"/><figcaption>slice 161</figcaption></figure>
+      <figure><img src="perturb5/perturb5_181.jpg" loading="lazy" alt="perturb5_181" style="width:100%"/><figcaption>slice 181</figcaption></figure>
+      <figure><img src="perturb5/perturb5_201.jpg" loading="lazy" alt="perturb5_201" style="width:100%"/><figcaption>slice 201</figcaption></figure>
+      <figure><img src="perturb5/perturb5_211.jpg" loading="lazy" alt="perturb5_211" style="width:100%"/><figcaption>slice 211</figcaption></figure>
+      <figure><img src="perturb5/perturb5_221.jpg" loading="lazy" alt="perturb5_221" style="width:100%"/><figcaption>slice 221</figcaption></figure>
+      <figure><img src="perturb5/perturb5_241.jpg" loading="lazy" alt="perturb5_241" style="width:100%"/><figcaption>slice 241</figcaption></figure>
+      <figure><img src="perturb5/perturb5_261.jpg" loading="lazy" alt="perturb5_261" style="width:100%"/><figcaption>slice 261</figcaption></figure>
+      <figure><img src="perturb5/perturb5_281.jpg" loading="lazy" alt="perturb5_281" style="width:100%"/><figcaption>slice 281</figcaption></figure>
     </div>
 
   </section>
