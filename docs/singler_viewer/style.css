@@ -4,10 +4,10 @@
   --he-bg: #0d0f14; --cell-bg: #0b1020;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", "Helvetica Neue", sans-serif; }
+html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.4 "Segoe UI", "Helvetica Neue", sans-serif; }
 body {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 65vh auto auto;
   grid-template-columns: 1fr;
   grid-template-areas: "bar" "panes" "genes" "status";
 }
@@ -22,7 +22,7 @@ body {
 .controls select, .controls button { background: #0f1420; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; }
 .controls button { cursor: pointer; }
 
-.panes { grid-area: panes; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; min-height: 0; }
+.panes { grid-area: panes; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; height: 65vh; min-height: 0; }
 .pane { position: relative; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--he-bg); overflow: hidden; }
 #cellPane { background: var(--cell-bg); }
 #overlayPane { border-right: none; background: var(--he-bg); }
