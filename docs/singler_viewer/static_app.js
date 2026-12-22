@@ -141,16 +141,16 @@
         if (n >= 3) {
           ctx.beginPath();
           for (let k = 0; k < n; k++) {
-            const dx = (polyBuf[off + 1 + 2*k] << 24) >> 24;   // int8
-            const dy = (polyBuf[off + 2 + 2*k] << 24) >> 24;
+            const dx = ((polyBuf[off + 1 + 2*k] << 24) >> 24) / 4;   // int8, quarter viewer px
+            const dy = ((polyBuf[off + 2 + 2*k] << 24) >> 24) / 4;
             const q = shapeToScreen(c.x + dx, c.y + dy, canvas);
             if (k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
           }
           ctx.closePath();
           ctx.strokeStyle = col;
-          ctx.lineWidth = Math.max(1, Math.min(2, rr * 0.18));
+          ctx.lineWidth = Math.max(1.2, Math.min(3, rr * 0.2));
           ctx.globalAlpha = Math.min(1, alpha + 0.35);
-          if (rr < 9) { ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.35; ctx.fill(); }
+          if (rr < 9) { ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.45; ctx.fill(); }
           ctx.stroke();
           ctx.globalAlpha = 1;
           continue;
@@ -174,7 +174,7 @@
     const gy0 = ((cam.y - halfH) / 256) | 0, gy1 = ((cam.y + halfH) / 256) | 0;
     const labels = meta.cluster_labels;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineWidth = 0.8;
+    ctx.lineWidth = Math.max(1.1, Math.min(2.2, cam.scale * 0.22));
     for (let gy = gy0; gy <= gy1; gy++) {
       for (let gx = gx0; gx <= gx1; gx++) {
         const arr = nucGrid.get(gy * 100000 + gx);
@@ -187,8 +187,8 @@
           if (n < 3) continue;
           ctx.beginPath();
           for (let q = 0; q < n; q++) {
-            const dx = (nucBuf[off + 7 + 2*q] << 24) >> 24;
-            const dy = (nucBuf[off + 8 + 2*q] << 24) >> 24;
+            const dx = ((nucBuf[off + 7 + 2*q] << 24) >> 24) / 4;
+            const dy = ((nucBuf[off + 8 + 2*q] << 24) >> 24) / 4;
             const sx = (nucX[i] + dx - cam.x) * cam.scale + wl/2;
             const sy = (nucY[i] + dy - cam.y) * cam.scale + hl/2;
             if (q === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
@@ -196,7 +196,7 @@
           ctx.closePath();
           const col = clusterColor(labels[lb] || "unannotated");
           ctx.strokeStyle = col;
-          ctx.globalAlpha = alpha * 0.5;
+          ctx.globalAlpha = alpha;          // full strength: faint outlines were unreadable
           ctx.stroke();
         }
       }
@@ -214,7 +214,7 @@
   function drawOverlay() {
     drawHETiles(overlayCtx, overlayCanvas);
     drawCellDots(overlayCtx, overlayCanvas, 0.55);
-    drawNuclei(overlayCtx, overlayCanvas, 0.55);
+    drawNuclei(overlayCtx, overlayCanvas, 0.85);
   }
   function queueRedraw() {
     if (redrawQueued) return;
