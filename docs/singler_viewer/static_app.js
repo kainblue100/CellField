@@ -58,10 +58,13 @@
   }
   function chooseLevel() {
     const need = 1/cam.scale; const levels = meta.levels;
-    // start at the finest level; only fall back to a coarser one when zoomed out far enough
-    let best = 0;
-    for (let i=0;i<levels.length;i++){ if(levels[i].scale_x <= need*1.4) best=i; }
-    return best;
+    // pick the coarsest level that is still sharp enough, independent of array order
+    let cand = -1, finest = 0;
+    for (let i=0;i<levels.length;i++){
+      if (levels[i].scale_x < levels[finest].scale_x) finest = i;
+      if (levels[i].scale_x <= need*1.4 && (cand < 0 || levels[i].scale_x > levels[cand].scale_x)) cand = i;
+    }
+    return cand >= 0 ? cand : finest;
   }
   function loadTile(level, cy, cx) {
     const key = `${level}/${cy}/${cx}`;
@@ -71,7 +74,7 @@
     inflight.set(key, img);
     img.onload = ()=>{ heTiles.set(key, img); inflight.delete(key); queueRedraw(); };
     img.onerror = ()=>{ inflight.delete(key); };
-    img.src = `data/tiles_${SID}/${level}/${cy}/${cx}.jpg`;
+    img.src = `data/tiles_${SID}/${level}/${cy}/${cx}.${meta.levels[level].ext || "jpg"}`;
     return null;
   }
   function drawHETiles(ctx, canvas) {
