@@ -147,10 +147,10 @@
           continue;
         }
       }
-      // a cell without a contour is marked with a small dot: the stored radius is a constant
-      // 3 px (6.6 um), which at high zoom painted circles far wider than a nucleus and looked
-      // like it sat in the lumen next to the cell
-      const rd = Math.max(0.5, Math.min(c.r * cam.scale, 3.0));
+      // a cell without a contour: draw a dot at nucleus scale. The stored radius is a constant
+      // 3 viewer px (6.6 um), which is wider than these nuclei; clamping it to 2.2 px and to
+      // 12 screen px keeps the mark inside the nucleus instead of spilling into the lumen
+      const rd = Math.max(0.5, Math.min(Math.min(c.r, 2.2) * cam.scale, 12));
       ctx.beginPath(); ctx.arc(p.x, p.y, rd, 0, Math.PI*2);
       ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill();
       if (rd >= 2) {
