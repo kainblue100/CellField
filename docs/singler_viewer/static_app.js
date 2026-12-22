@@ -22,6 +22,8 @@
   let meta = null;
   let allCells = null;   // {x:Float32Array, y:Float32Array, r:Float32Array, code:Int32Array, conf:Float32Array}
   let viewCells = [];    // filtered [{x,y,r,label,color}]
+  let polyBuf = null;    // Uint8Array: per cell, uint8 n then n*(int8 dx,int8 dy)
+  let polyOff = null;    // Int32Array, record start per cell (same order as allCells)
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
@@ -104,7 +106,7 @@
     for (let i=0;i<n;i++) {
       const x = allCells.x[i], y = allCells.y[i];
       if (x<xmin||x>xmax||y<ymin||y>ymax) continue;
-      out.push({ x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated", conf: allCells.conf[i] || 0 });
+      out.push({ i, x, y, r: allCells.r[i], label: labels[allCells.code[i]] || "unannotated", conf: allCells.conf[i] || 0 });
     }
     viewCells = out;
   }
@@ -115,12 +117,35 @@
   function drawCellDots(ctx, canvas, alpha) {
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    for (const c of viewCells) {
+    const usePoly = polyBuf && polyOff && cam.scale > 0.55;
+    for (let vi = 0; vi < viewCells.length; vi++) {
+      const c = viewCells[vi];
       const col = clusterColor(c.label);
       const p = shapeToScreen(c.x, c.y, canvas);
       // radius follows the real cell size at the current zoom; only a sub-pixel floor keeps
       // zoomed-out views from painting blobs that are tens of nuclei wide
       const rr = Math.max(0.6, c.r * cam.scale);
+      if (usePoly) {
+        const off = polyOff[c.i];
+        const n = polyBuf[off];
+        if (n >= 3) {
+          ctx.beginPath();
+          for (let k = 0; k < n; k++) {
+            const dx = (polyBuf[off + 1 + 2*k] << 24) >> 24;   // int8
+            const dy = (polyBuf[off + 2 + 2*k] << 24) >> 24;
+            const q = shapeToScreen(c.x + dx, c.y + dy, canvas);
+            if (k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1, Math.min(2, rr * 0.18));
+          ctx.globalAlpha = Math.min(1, alpha + 0.35);
+          if (rr < 9) { ctx.fillStyle = col; ctx.globalAlpha = alpha * 0.35; ctx.fill(); }
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          continue;
+        }
+      }
       ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI*2);
       if (rr > 5) {
         ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, Math.min(2.5, rr*0.25));
@@ -184,6 +209,18 @@
       r: Float32Array.from(c.r), code: Int32Array.from(c.code),
       conf: Float32Array.from(c.conf || []),
     };
+    polyBuf = null; polyOff = null;
+    try {
+      const pr = await fetch(`data/cells_${SID}_poly.bin`);
+      if (pr.ok) {
+        const buf = new Uint8Array(await pr.arrayBuffer());
+        const off = new Int32Array(allCells.x.length);
+        let p = 0;
+        for (let i = 0; i < off.length; i++) { off[i] = p; p += 1 + 2 * buf[p]; }
+        if (p === buf.length) { polyBuf = buf; polyOff = off; }
+        else { console.warn(`contour file length mismatch for slice ${SID}: ${p} vs ${buf.length}`); }
+      }
+    } catch (e) { /* contours are optional */ }
     renderStats();
     cam.x = HE_W/2; cam.y = HE_H/2;
     fit();
