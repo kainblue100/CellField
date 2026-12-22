@@ -41,7 +41,7 @@
     return { x: cam.x + (sx - cx) / cam.scale, y: cam.y + (sy - cy) / cam.scale };
   }
   function chooseLevel(cam, lvls) {
-    const need = 1 / cam.scale; let best = lvls.length - 1;
+    const need = 1 / cam.scale; let best = 0;
     for (let i = 0; i < lvls.length; i++) { if (lvls[i].scale_x <= need * 1.4) best = i; }
     return best;
   }
@@ -114,9 +114,15 @@
       const p = { x: (x - cam.x) * cam.scale + canvas.width / (2 * dpr), y: (y - cam.y) * cam.scale + canvas.height / (2 * dpr) };
       if (p.x < -10 || p.x > canvas.width / dpr + 10 || p.y < -10 || p.y > canvas.height / dpr + 10) continue;
       ctx.fillStyle = cellColor(i, cells, prot);
-      const rr = Math.max(1.8, cells.r[i] * cam.scale);
+      const rr = Math.max(1.2, cells.r[i] * cam.scale);
       ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
-      ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+      if (rr > 6) {
+        ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(1, Math.min(2.5, rr * 0.22));
+        ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
+      } else {
+        ctx.globalAlpha = 0.72; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
   function queueRedraw() {

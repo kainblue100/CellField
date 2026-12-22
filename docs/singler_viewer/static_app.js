@@ -54,7 +54,8 @@
   }
   function chooseLevel() {
     const need = 1/cam.scale; const levels = meta.levels;
-    let best = levels.length-1;
+    // start at the finest level; only fall back to a coarser one when zoomed out far enough
+    let best = 0;
     for (let i=0;i<levels.length;i++){ if(levels[i].scale_x <= need*1.4) best=i; }
     return best;
   }
@@ -115,13 +116,19 @@
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     for (const c of viewCells) {
-      ctx.fillStyle = clusterColor(c.label);
-      ctx.strokeStyle = "rgba(220,230,255,0.35)";
+      const col = clusterColor(c.label);
       const p = shapeToScreen(c.x, c.y, canvas);
-      const p2 = shapeToScreen(c.x + c.r, c.y, canvas);
-      const rr = Math.max(2.5, Math.hypot(p2.x-p.x, p2.y-p.y));
+      // radius follows the real cell size at the current zoom; only a sub-pixel floor keeps
+      // zoomed-out views from painting blobs that are tens of nuclei wide
+      const rr = Math.max(0.6, c.r * cam.scale);
       ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI*2);
-      ctx.globalAlpha = alpha; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+      if (rr > 5) {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, Math.min(2.5, rr*0.25));
+        ctx.globalAlpha = Math.min(1, alpha + 0.3); ctx.stroke();
+      } else {
+        ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
   function drawHE() { drawHETiles(heCtx, heCanvas); }
