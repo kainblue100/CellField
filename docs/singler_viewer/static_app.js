@@ -147,12 +147,15 @@
           continue;
         }
       }
-      ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI*2);
-      if (rr > 5) {
-        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, Math.min(2.5, rr*0.25));
-        ctx.globalAlpha = Math.min(1, alpha + 0.3); ctx.stroke();
-      } else {
-        ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill();
+      // a cell without a contour is marked with a small dot: the stored radius is a constant
+      // 3 px (6.6 um), which at high zoom painted circles far wider than a nucleus and looked
+      // like it sat in the lumen next to the cell
+      const rd = Math.max(0.5, Math.min(c.r * cam.scale, 3.0));
+      ctx.beginPath(); ctx.arc(p.x, p.y, rd, 0, Math.PI*2);
+      ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill();
+      if (rd >= 2) {
+        ctx.strokeStyle = "rgba(235,240,255,0.55)"; ctx.lineWidth = 0.7;
+        ctx.globalAlpha = 1; ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
