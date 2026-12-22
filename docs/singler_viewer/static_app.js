@@ -25,6 +25,7 @@
   let polyBuf = null;    // Uint8Array: per cell, uint8 n then n*(int8 dx,int8 dy)
   let polyOff = null;    // Int32Array, record start per cell (same order as allCells)
   let polyN = 0;         // how many cells actually carry a contour
+  let contoursOnly = false;
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
@@ -119,6 +120,7 @@
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     const usePoly = polyBuf && polyOff && cam.scale > 0.55;
+    const canPoly = !!polyBuf;
     for (let vi = 0; vi < viewCells.length; vi++) {
       const c = viewCells[vi];
       const col = clusterColor(c.label);
@@ -147,16 +149,12 @@
           continue;
         }
       }
-      // a cell without a contour: draw a dot at nucleus scale. The stored radius is a constant
-      // 3 viewer px (6.6 um), which is wider than these nuclei; clamping it to 2.2 px and to
-      // 12 screen px keeps the mark inside the nucleus instead of spilling into the lumen
-      const rd = Math.max(0.5, Math.min(Math.min(c.r, 2.2) * cam.scale, 12));
+      // a cell without a contour is only a point: the stored radius is a constant 3 viewer px
+      // (6.6 um), and any disc built from it looks like a marker sitting next to the nucleus
+      if (contoursOnly && canPoly) continue;
+      const rd = 1.2;
       ctx.beginPath(); ctx.arc(p.x, p.y, rd, 0, Math.PI*2);
-      ctx.fillStyle = col; ctx.globalAlpha = alpha; ctx.fill();
-      if (rd >= 2) {
-        ctx.strokeStyle = "rgba(235,240,255,0.55)"; ctx.lineWidth = 0.7;
-        ctx.globalAlpha = 1; ctx.stroke();
-      }
+      ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, alpha + 0.1); ctx.fill();
       ctx.globalAlpha = 1;
     }
   }
@@ -308,6 +306,8 @@
   sliceSelect.value = SID;
   sliceSelect.onchange = ()=>{ heatmapImg.style.display = "none"; loadSlice(+sliceSelect.value); };
   fitBtn.onclick = fit;
+  const contoursOnlyEl = document.getElementById("contoursOnly");
+  if (contoursOnlyEl) contoursOnlyEl.onchange = () => { contoursOnly = contoursOnlyEl.checked; queueRedraw(); };
   function updateHeatmap() {
     const mode = colorMode.value;
     if (mode === "cluster") { heatmapImg.style.display = "none"; overlayCanvas.style.display = "block"; queueRedraw(); return; }
