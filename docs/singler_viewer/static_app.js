@@ -26,6 +26,8 @@
   let polyOff = null;    // Int32Array, record start per cell (same order as allCells)
   let polyN = 0;         // how many cells actually carry a contour
   let contoursOnly = false;
+  let nucBuf = null, nucOff = null, nucX = null, nucY = null, nucLab = null, nucGrid = null;
+  let showNuclei = true;
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
@@ -163,6 +165,44 @@
       ctx.globalAlpha = 1;
     }
   }
+  function drawNuclei(ctx, canvas, alpha) {
+    if (!nucBuf || !showNuclei || cam.scale < 0.8) return;
+    const dpr = window.devicePixelRatio || 1;
+    const wl = canvas.width / dpr, hl = canvas.height / dpr;
+    const halfW = wl / (2 * cam.scale), halfH = hl / (2 * cam.scale);
+    const gx0 = ((cam.x - halfW) / 256) | 0, gx1 = ((cam.x + halfW) / 256) | 0;
+    const gy0 = ((cam.y - halfH) / 256) | 0, gy1 = ((cam.y + halfH) / 256) | 0;
+    const labels = meta.cluster_labels;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 0.8;
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const arr = nucGrid.get(gy * 100000 + gx);
+        if (!arr) continue;
+        for (let k = 0; k < arr.length; k++) {
+          const i = arr[k];
+          const lb = nucLab[i];
+          if (lb < 0) continue;
+          const off = nucOff[i], n = nucBuf[off + 6];
+          if (n < 3) continue;
+          ctx.beginPath();
+          for (let q = 0; q < n; q++) {
+            const dx = (nucBuf[off + 7 + 2*q] << 24) >> 24;
+            const dy = (nucBuf[off + 8 + 2*q] << 24) >> 24;
+            const sx = (nucX[i] + dx - cam.x) * cam.scale + wl/2;
+            const sy = (nucY[i] + dy - cam.y) * cam.scale + hl/2;
+            if (q === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          const col = clusterColor(labels[lb] || "unannotated");
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawHE() { drawHETiles(heCtx, heCanvas); }
   function drawCells() {
     const dpr = window.devicePixelRatio || 1;
@@ -174,6 +214,7 @@
   function drawOverlay() {
     drawHETiles(overlayCtx, overlayCanvas);
     drawCellDots(overlayCtx, overlayCanvas, 0.55);
+    drawNuclei(overlayCtx, overlayCanvas, 0.55);
   }
   function queueRedraw() {
     if (redrawQueued) return;
@@ -218,6 +259,31 @@
       conf: Float32Array.from(c.conf || []),
     };
     polyBuf = null; polyOff = null;
+    nucBuf = null; nucOff = null; nucX = null; nucY = null; nucLab = null; nucGrid = null;
+    try {
+      const nr = await fetch(`data/cells_${SID}_nuc.bin`);
+      if (nr.ok) {
+        const b = new Uint8Array(await nr.arrayBuffer());
+        const dv = new DataView(b.buffer);
+        let p = 0, cnt = 0;
+        while (p < b.length) { cnt++; p += 7 + 2 * b[p + 6]; }
+        if (p === b.length) {
+          const o = new Int32Array(cnt), xs = new Float32Array(cnt), ys = new Float32Array(cnt), lb = new Int16Array(cnt);
+          const grid = new Map();
+          p = 0;
+          for (let i = 0; i < cnt; i++) {
+            o[i] = p;
+            xs[i] = dv.getUint16(p, true); ys[i] = dv.getUint16(p + 2, true);
+            lb[i] = dv.getInt16(p + 4, true);
+            const gk = ((ys[i] / 256) | 0) * 100000 + ((xs[i] / 256) | 0);
+            let arr = grid.get(gk); if (!arr) { arr = []; grid.set(gk, arr); }
+            arr.push(i);
+            p += 7 + 2 * b[p + 6];
+          }
+          nucBuf = b; nucOff = o; nucX = xs; nucY = ys; nucLab = lb; nucGrid = grid;
+        } else { console.warn(`nucleus file length mismatch for slice ${SID}`); }
+      }
+    } catch (e) { /* optional */ }
     try {
       const pr = await fetch(`data/cells_${SID}_poly.bin`);
       if (pr.ok) {
@@ -313,6 +379,8 @@
   fitBtn.onclick = fit;
   const contoursOnlyEl = document.getElementById("contoursOnly");
   if (contoursOnlyEl) contoursOnlyEl.onchange = () => { contoursOnly = contoursOnlyEl.checked; queueRedraw(); };
+  const showNucleiEl = document.getElementById("showNuclei");
+  if (showNucleiEl) showNucleiEl.onchange = () => { showNuclei = showNucleiEl.checked; queueRedraw(); };
   function updateHeatmap() {
     const mode = colorMode.value;
     if (mode === "cluster") { heatmapImg.style.display = "none"; overlayCanvas.style.display = "block"; queueRedraw(); return; }
