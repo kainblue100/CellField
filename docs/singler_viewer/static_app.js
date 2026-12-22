@@ -75,7 +75,8 @@
     img.onload = ()=>{ heTiles.set(key, img); inflight.delete(key); queueRedraw(); };
     img.onerror = ()=>{ inflight.delete(key); };
     const lv = meta.levels[level];
-    img.src = `${lv.base || "data/" }tiles_${SID}/${level}/${cy}/${cx}.${lv.ext || "jpg"}`;
+    const dir = (lv.dir !== undefined) ? lv.dir : level;
+    img.src = `${lv.base || "data/" }tiles_${SID}/${dir}/${cy}/${cx}.${lv.ext || "jpg"}`;
     return null;
   }
   function drawHETiles(ctx, canvas) {
