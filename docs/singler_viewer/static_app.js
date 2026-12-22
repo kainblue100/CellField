@@ -24,6 +24,7 @@
   let viewCells = [];    // filtered [{x,y,r,label,color}]
   let polyBuf = null;    // Uint8Array: per cell, uint8 n then n*(int8 dx,int8 dy)
   let polyOff = null;    // Int32Array, record start per cell (same order as allCells)
+  let polyN = 0;         // how many cells actually carry a contour
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
@@ -175,7 +176,8 @@
       redrawQueued = false;
       updateViewCells();
       drawHE(); drawCells(); drawOverlay();
-      setStatus(`zoom ${cam.scale.toFixed(4)} · cells ${viewCells.length} · slice ${SID} · annotated ${meta.n_annotated ?? "—"} · unannotated ${meta.n_unannotated ?? "—"}`);
+      setStatus(`zoom ${cam.scale.toFixed(4)} · cells ${viewCells.length} · slice ${SID} · annotated ${meta.n_annotated ?? "—"} · unannotated ${meta.n_unannotated ?? "—"}`
+        + (polyN ? ` · contours ${polyN}` : ""));
     });
   }
   function bindPanZoom(canvas) {
@@ -217,7 +219,7 @@
         const off = new Int32Array(allCells.x.length);
         let p = 0;
         for (let i = 0; i < off.length; i++) { off[i] = p; p += 1 + 2 * buf[p]; }
-        if (p === buf.length) { polyBuf = buf; polyOff = off; }
+        if (p === buf.length) { polyBuf = buf; polyOff = off; polyN = 0; for (let i = 0; i < off.length; i++) if (buf[off[i]]) polyN++; }
         else { console.warn(`contour file length mismatch for slice ${SID}: ${p} vs ${buf.length}`); }
       }
     } catch (e) { /* contours are optional */ }
