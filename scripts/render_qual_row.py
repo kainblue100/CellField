@@ -158,6 +158,23 @@ def render_region(slide, X, Y, idx, x, y, code, labels, polys):
     return he[:, :, ::-1], fill[:, :, ::-1], ov[:, :, ::-1]
 
 
+def count_nuclei():
+    b = open(f"{ROOT}/cells_{SID}_nuc.bin", "rb").read()
+    p = 0
+    n = 0
+    while p < len(b):
+        n += 1
+        p += 11 + 2 * b[p + 10]
+    if p == len(b):
+        return n
+    p = 0
+    n = 0
+    while p < len(b):
+        n += 1
+        p += 7 + 2 * b[p + 6]
+    return n
+
+
 def main():
     x, y, code, labels, polys, meta = load_cells()
     slide = openslide.OpenSlide(WSI)
@@ -177,7 +194,8 @@ def main():
         else:
             sub = "stroma / vessels"
         regions.append({"he": he, "pred": pred, "ov": ov,
-                        "title": f"Region {n} - {sub}", "X": X, "Y": Y, "n": len(idx)})
+                        "title": f"Region {n} - {sub} ({len(idx)} Xenium cells)",
+                        "X": X, "Y": Y, "n": len(idx)})
         print(f"region {n}: world ({X},{Y}) cells {len(idx)} epi {p['epi']:.2f} "
               f"immune {p['imm']:.2f} stroma {p['str']:.2f} tissue {p['tf']:.2f}")
 
@@ -187,6 +205,10 @@ def main():
     legend = sorted(counts.items(), key=lambda kv: -kv[1])
     legend = [kv for kv in legend if kv[0] != "unannotated"] + [kv for kv in legend if kv[0] == "unannotated"]
 
+    nuc_total = count_nuclei()
+    n_ann = int(meta.get("n_annotated", len(x)))
+    cov = 100.0 * n_ann / max(1, nuc_total)
+
     f_title = ImageFont.truetype(FONTB, 34)
     f_sub = ImageFont.truetype(FONT, 19)
     f_reg = ImageFont.truetype(FONTB, 22)
@@ -195,23 +217,30 @@ def main():
 
     group_w = 3 * PANEL + 2 * GAP
     left = 34
-    top = 98
+    top = 132
     head_h = 32
     label_h = 34
     meas = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     legend_text = max(meas.textlength(f"{n}  ({c})", font=f_leg) for n, c in legend) if legend else 100
     legend_w = int(24 + legend_text + 12)
     W = left + 3 * group_w + 2 * 34 + legend_w + 26
-    H = top + head_h + PANEL + label_h + 24
+    H = top + head_h + PANEL + label_h + 72
     fig = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(fig)
-    d.text((left, 24), f"Slice {SID} - CellField cell-type prediction", font=f_title, fill=(20, 20, 25))
-    d.text((left, 64), "three local regions; contours drawn on the H&E frame", font=f_sub, fill=(90, 90, 95))
+    d.text((left, 20), f"Slice {SID} - Xenium cells with LuCA cell-type annotation",
+           font=f_title, fill=(20, 20, 25))
+    d.text((left, 60), f"{n_ann:,} annotated Xenium cells; {nuc_total:,} H&E nuclei detected by "
+                       f"Cellpose ({cov:.1f}% of nuclei carry a cell type).",
+           font=f_sub, fill=(85, 85, 92))
+    d.text((left, 84), "Colours are LuCA/SingleR labels from the 302-gene Xenium panel; nuclei "
+                       "without a Xenium cell are left uncoloured.",
+           font=f_sub, fill=(85, 85, 92))
 
     for n, r in enumerate(regions):
         gx = left + n * (group_w + 34)
         d.text((gx, top - 4), r["title"], font=f_reg, fill=(18, 18, 24))
-        for k, (im, lab) in enumerate(((r["he"], "H&E"), (r["pred"], "Prediction"), (r["ov"], "Overlay"))):
+        for k, (im, lab) in enumerate(((r["he"], "H&E"), (r["pred"], "Xenium cell types"),
+                                       (r["ov"], "Overlay"))):
             px = gx + k * (PANEL + GAP)
             fig.paste(Image.fromarray(im), (px, top + head_h))
             d.rectangle([px - 1, top + head_h - 1, px + PANEL, top + head_h + PANEL], outline=(205, 205, 210))
@@ -220,11 +249,19 @@ def main():
 
     lx = left + 3 * group_w + 2 * 34 + 12
     ly = top + head_h
-    d.text((lx, ly - 30), "Cell types", font=f_reg, fill=(18, 18, 24))
+    d.text((lx, ly - 30), "Xenium cell types", font=f_reg, fill=(18, 18, 24))
     for name, c in legend:
         d.rectangle([lx, ly, lx + 15, ly + 15], fill=hex_rgb(COL.get(name, "#9ca3af")))
         d.text((lx + 22, ly - 2), f"{name}  ({c})", font=f_leg, fill=(45, 45, 52))
         ly += 24
+
+    fy = top + head_h + PANEL + label_h + 6
+    d.text((left, fy), f"Coverage: {n_ann:,} / {nuc_total:,} nuclei ({cov:.1f}%) have a Xenium cell; "
+                       "the remaining nuclei are not annotated (shown in H&E only).",
+           font=f_sub, fill=(70, 70, 78))
+    d.text((left, fy + 24), "Known limitations (README): malignant vs normal epithelium and immune "
+                            "subtypes are weakly separated; treat these labels as exploratory.",
+           font=f_sub, fill=(140, 70, 60))
 
     fig.save(OUT, dpi=(300, 300))
     print("wrote", OUT, fig.size)
