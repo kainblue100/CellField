@@ -27,6 +27,7 @@
   let polyN = 0;         // how many cells actually carry a contour
   let contoursOnly = false;
   let nucBuf = null, nucOff = null, nucX = null, nucY = null, nucLab = null, nucGrid = null;
+  let nucFmt = 0;   // 0 = uint16 anchors (old), 1 = int32 quarter-px anchors
   let showNuclei = true;
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
@@ -183,12 +184,13 @@
           const i = arr[k];
           const lb = nucLab[i];
           if (lb < 0) continue;
-          const off = nucOff[i], n = nucBuf[off + 6];
+          const off = nucOff[i], n = nucBuf[off + (nucFmt === 1 ? 10 : 6)];
           if (n < 3) continue;
+          const p0 = off + (nucFmt === 1 ? 11 : 7);
           ctx.beginPath();
           for (let q = 0; q < n; q++) {
-            const dx = ((nucBuf[off + 7 + 2*q] << 24) >> 24) / 4;
-            const dy = ((nucBuf[off + 8 + 2*q] << 24) >> 24) / 4;
+            const dx = ((nucBuf[p0 + 2*q] << 24) >> 24) / 4;
+            const dy = ((nucBuf[p0 + 1 + 2*q] << 24) >> 24) / 4;
             const sx = (nucX[i] + dx - cam.x) * cam.scale + wl/2;
             const sy = (nucY[i] + dy - cam.y) * cam.scale + hl/2;
             if (q === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
@@ -259,26 +261,41 @@
       conf: Float32Array.from(c.conf || []),
     };
     polyBuf = null; polyOff = null;
-    nucBuf = null; nucOff = null; nucX = null; nucY = null; nucLab = null; nucGrid = null;
+    nucBuf = null; nucOff = null; nucX = null; nucY = null; nucLab = null; nucGrid = null; nucFmt = 0;
     try {
-      const nr = await fetch(`data/cells_${SID}_nuc.bin`);
+      const nr = await fetch(`${meta.nucBase || "data/"}cells_${SID}_nuc.bin`);
       if (nr.ok) {
         const b = new Uint8Array(await nr.arrayBuffer());
         const dv = new DataView(b.buffer);
+        // old records: uint16 x, uint16 y, int16 label, uint8 n, n*(int8 dx,int8 dy)  -> 7+2n
+        // new records: int32 xq, int32 yq, int16 label, uint8 n, n*(int8 dx,int8 dy)  -> 11+2n
         let p = 0, cnt = 0;
         while (p < b.length) { cnt++; p += 7 + 2 * b[p + 6]; }
-        if (p === b.length) {
+        if (p === b.length) { nucFmt = 0; }
+        else {
+          p = 0; cnt = 0;
+          while (p < b.length) { cnt++; p += 11 + 2 * b[p + 10]; }
+          nucFmt = (p === b.length) ? 1 : -1;
+        }
+        if (cnt && nucFmt >= 0) {
           const o = new Int32Array(cnt), xs = new Float32Array(cnt), ys = new Float32Array(cnt), lb = new Int16Array(cnt);
           const grid = new Map();
           p = 0;
           for (let i = 0; i < cnt; i++) {
             o[i] = p;
-            xs[i] = dv.getUint16(p, true); ys[i] = dv.getUint16(p + 2, true);
-            lb[i] = dv.getInt16(p + 4, true);
+            if (nucFmt === 1) {
+              xs[i] = dv.getInt32(p, true) / 4; ys[i] = dv.getInt32(p + 4, true) / 4;
+              lb[i] = dv.getInt16(p + 8, true);
+              p += 11 + 2 * b[p + 10];
+            } else {
+              // the old writer truncated instead of rounding; +0.5 removes the mean bias
+              xs[i] = dv.getUint16(p, true) + 0.5; ys[i] = dv.getUint16(p + 2, true) + 0.5;
+              lb[i] = dv.getInt16(p + 4, true);
+              p += 7 + 2 * b[p + 6];
+            }
             const gk = ((ys[i] / 256) | 0) * 100000 + ((xs[i] / 256) | 0);
             let arr = grid.get(gk); if (!arr) { arr = []; grid.set(gk, arr); }
             arr.push(i);
-            p += 7 + 2 * b[p + 6];
           }
           nucBuf = b; nucOff = o; nucX = xs; nucY = ys; nucLab = lb; nucGrid = grid;
         } else { console.warn(`nucleus file length mismatch for slice ${SID}`); }
