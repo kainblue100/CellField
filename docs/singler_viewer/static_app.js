@@ -28,7 +28,7 @@
   let contoursOnly = false;
   let nucBuf = null, nucOff = null, nucX = null, nucY = null, nucLab = null, nucGrid = null;
   let nucFmt = 0;   // 0 = uint16 anchors (old), 1 = int32 quarter-px anchors
-  let showNuclei = true;
+  let showNuclei = false;  // opt-in: the all-nuclei layer includes weakly stained nuclei
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
