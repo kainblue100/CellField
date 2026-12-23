@@ -247,6 +247,18 @@
   }
   async function loadSlice(sid) {
     SID = sid;
+    const rowImg = document.getElementById("regionRowImg");
+    const rowLink = document.getElementById("regionRowLink");
+    const rowTitle = document.getElementById("regionRowTitle");
+    const rowSrc = `data/qual_row_${SID}.jpg`;
+    if (rowImg) {
+      rowImg.style.visibility = "visible";
+      rowImg.onerror = () => { rowImg.style.visibility = "hidden"; };
+      rowImg.src = rowSrc;
+      rowImg.alt = `local regions for slice ${SID}`;
+    }
+    if (rowLink) rowLink.href = rowSrc;
+    if (rowTitle) rowTitle.textContent = `Slice ${SID}`;
     heTiles.clear(); inflight.clear();
     setStatus("loading…");
     const [m, c] = await Promise.all([

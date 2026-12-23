@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CellField · 17 slices · SingleR cell-type annotation (interactive)</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261223c" />
 </head>
 <body>
   <header class="bar">
@@ -32,6 +32,16 @@
       <button id="togglePerturb" type="button">Perturb ▸</button>
     </div>
   </header>
+
+  <section class="region-row" id="regionRow">
+    <div class="region-row-head">
+      <span><b id="regionRowTitle">Slice 1</b> · local regions · H&amp;E / Xenium cell types / overlay
+        <span class="muted">(scroll horizontally)</span></span>
+      <a id="regionRowLink" href="data/qual_row_1.jpg" target="_blank" rel="noopener">open full size ↗</a>
+    </div>
+    <div class="region-row-scroll"><img id="regionRowImg" src="data/qual_row_1.jpg"
+         alt="local regions for slice 1" /></div>
+  </section>
 
   <main class="panes">
     <section class="pane" id="hePane">
@@ -160,7 +170,7 @@
   </section>
 
   <div class="status" id="status">Loading…</div>
-  <script src="static_app.js?v=20261223b"></script>
+  <script src="static_app.js?v=20261223c"></script>
   <script src="perturb_app.js"></script>
 </body>
 </html>

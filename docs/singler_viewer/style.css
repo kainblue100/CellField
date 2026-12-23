@@ -18,6 +18,13 @@ body { display: flex; flex-direction: column; }
 .controls select, .controls button { background: #0f1420; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; }
 .controls button { cursor: pointer; }
 
+.region-row { flex: 0 0 auto; border-bottom: 1px solid var(--line); background: var(--panel); padding: 6px 12px 8px; }
+.region-row-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: var(--muted); font-size: 12px; padding-bottom: 6px; }
+.region-row-head b { color: var(--text); font-weight: 600; }
+.region-row-head a { color: var(--accent); text-decoration: none; white-space: nowrap; }
+.region-row-scroll { overflow-x: auto; overflow-y: hidden; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+.region-row-scroll img { display: block; height: 360px; width: auto; max-width: none; }
+
 .panes { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; height: 65vh; min-height: 0; }
 .pane { position: relative; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--he-bg); overflow: hidden; }
 #cellPane { background: var(--cell-bg); }
@@ -65,6 +72,7 @@ canvas.dragging { cursor: grabbing; }
 
 @media (max-width: 960px) {
   .panes { grid-template-columns: 1fr; grid-template-rows: 42vh 42vh auto; }
+  .region-row-scroll img { height: 240px; }
   #overlayPane { grid-column: 1; }
   .stats-sidebar { border-left: none; border-top: 1px solid var(--line); max-height: 40vh; }
 }
