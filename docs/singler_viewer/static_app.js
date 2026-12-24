@@ -28,7 +28,7 @@
   let contoursOnly = false;
   let nucBuf = null, nucOff = null, nucX = null, nucY = null, nucLab = null, nucGrid = null;
   let nucFmt = 0;   // 0 = uint16 anchors (old), 1 = int32 quarter-px anchors
-  let showNuclei = false;  // opt-in: the all-nuclei layer includes weakly stained nuclei
+  let showNuclei = true;   // all detected nuclei, outlined with the nearest Xenium label
   let cam = { x: HE_W/2, y: HE_H/2, scale: 0.5 };
   let heTiles = new Map();
   let inflight = new Map();
@@ -175,7 +175,7 @@
     const gy0 = ((cam.y - halfH) / 256) | 0, gy1 = ((cam.y + halfH) / 256) | 0;
     const labels = meta.cluster_labels;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineWidth = Math.max(1.1, Math.min(2.2, cam.scale * 0.22));
+    ctx.lineWidth = Math.max(0.8, Math.min(1.6, cam.scale * 0.14));
     for (let gy = gy0; gy <= gy1; gy++) {
       for (let gx = gx0; gx <= gx1; gx++) {
         const arr = nucGrid.get(gy * 100000 + gx);
@@ -216,7 +216,7 @@
   function drawOverlay() {
     drawHETiles(overlayCtx, overlayCanvas);
     drawCellDots(overlayCtx, overlayCanvas, 0.55);
-    drawNuclei(overlayCtx, overlayCanvas, 0.85);
+    drawNuclei(overlayCtx, overlayCanvas, 0.55);
   }
   function queueRedraw() {
     if (redrawQueued) return;
